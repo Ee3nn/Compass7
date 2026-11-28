@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compass7 | Your timetable</title>
+  <link rel="icon" type="image/png" href="./compass.png">
+  <link rel="stylesheet" href="./styles.css">
+  <!-- pages-client -->
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Compass7 home">
+      <span class="brand-mark"><img id="brand-compass" src="./compass.png" alt=""><b>7</b></span>
+    </a>
+    <div id="class-controls" hidden><span>Grade 11 · Class 8</span><button id="change-class" class="text-button">Change class</button></div>
+  </header>
+  <main>
+    <p id="startup-error" class="error" role="alert" hidden></p>
+    <section id="class-screen" class="entry-card" aria-labelledby="welcome-title">
+      <p class="eyebrow">YOUR SCHOOL WEEK, SIMPLIFIED</p>
+      <h1 id="welcome-title">Welcome to Compass7.</h1>
+      <p class="muted">Choose your grade and class to get started.</p>
+      <form id="class-form">
+        <div class="class-fields">
+          <label for="grade">Grade<select id="grade" required disabled><option value="">Select grade</option></select></label>
+          <label for="homeroom">Class<select id="homeroom" required disabled><option value="">Select class</option></select></label>
+        </div>
+        <p class="small muted">Only Grade 11, Class 8 is available in this test version. Other classes are coming later.</p>
+        <button id="continue" class="primary" type="submit" disabled>Continue</button>
+        <p id="class-error" class="error" role="alert" hidden></p>
+      </form>
+    </section>
+
+    <div id="workspace" hidden>
+      <section class="panel subject-panel" aria-labelledby="subjects-title">
+        <div class="section-heading">
+          <div><h1 id="subjects-title">Your subjects. Your timetable.</h1><p class="muted small">One subject per group. Choose 3 or 4 HL subjects.</p></div>
+          <div class="actions"><button id="example" class="text-button" disabled>Load example</button><button id="reset" class="text-button">Reset</button></div>
+        </div>
+        <form id="selection-form">
+          <div id="course-groups"></div>
+          <div class="form-footer">
+            <p class="small"><span id="selection-count">0 of 6 selected</span><span class="divider">/</span><span id="level-count">0 HL / 0 SL</span></p>
+            <button id="generate" class="primary" type="submit" disabled>Generate timetable</button>
+          </div>
+        </form>
+        <p id="selection-error" class="error" role="alert" hidden></p>
+        <p id="generation-success" class="success" role="status" hidden></p>
+      </section>
+
+      <section id="preview-panel" class="panel" aria-labelledby="preview-title">
+        <div class="section-heading"><h2 id="preview-title">Your week</h2><span id="preview-status" class="status">Choose your subjects first</span></div>
+        <div id="empty-state" class="empty-state"><p>Select six subjects and click <strong>Generate timetable</strong>.</p></div>
+        <div id="result" hidden>
+          <div class="tok-toolbar">
+            <div><strong id="tok-count">0 / 2 TOK confirmed</strong><p class="small">Click a potential TOK period to confirm it. Use Remove to change your choice.</p></div>
+            <span class="small muted">Choose two different days. One TOK class per day.</span>
+          </div>
+          <p id="tok-error" class="error" role="alert" hidden></p>
+          <p id="tok-message" class="sr-only" role="status" aria-live="polite"></p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Weekly timetable; scroll horizontally on smaller screens">
+            <table id="timetable"><caption class="sr-only">Grade 11 Class 8 weekly timetable</caption></table>
+          </div>
+          <div class="week-summary"><span><strong id="ib-count"></strong> IB periods</span><span><strong id="national-count"></strong> homeroom periods</span><span id="hl-sl"></span><span>Double lessons are joined.</span></div>
+          <details class="notes">
+            <summary>Timetable notes</summary>
+            <ul id="warnings"></ul>
+            <p>Math AA SL has separate S1 and S2 sections. Select your assigned section. ECO SL2 and GEO SL2 remain unavailable pending timetable data.</p>
+            <p>This is a provisional timetable. Confirm your subject sections and chosen TOK times with school.</p>
+          </details>
+          <div class="export-row">
+            <p id="export-hint" class="small">Confirm two TOK periods to unlock exports.</p>
+            <div class="actions"><button id="png" class="secondary" disabled>PNG image</button><button id="xlsx" class="secondary" disabled>Excel</button></div>
+          </div>
+          <details id="calendar-settings" class="notes">
+            <summary>Apple Calendar (.ics)</summary>
+            <p class="small muted">The weekly timetable, including your two confirmed TOK periods, repeats across these dates. Check term dates, holidays, and timezone.</p>
+            <div class="calendar-fields">
+              <label>First date<input id="start-date" type="date"></label>
+              <label>Last date<input id="end-date" type="date"></label>
+              <label>Timezone<input id="timezone" value="Asia/Shanghai"></label>
+              <label>Excluded dates<input id="excluded-dates" placeholder="2026-12-25, 2027-01-01"></label>
+            </div>
+            <label class="checkbox-label"><input id="calendar-confirm" type="checkbox">These dates use the same weekly timetable.</label>
+            <button id="ics" class="secondary" disabled>Download calendar</button>
+          </details>
+          <p id="export-message" class="small" role="status"></p>
+        </div>
+      </section>
+      <footer>Compass7 · Grade 11, Class 8 · No student account required</footer>
+    </div>
+  </main>
+</body>
+</html>

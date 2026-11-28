@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+Compass7-site.zip
+*.xls
+*.xlsx
+.env
+.env.*
+*.pem
+*.key
+.local-tools/
+_site/
+.pages-preview/
