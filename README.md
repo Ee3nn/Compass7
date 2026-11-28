@@ -11,7 +11,7 @@ additional Compass7 wordmark.
 The target repository is [Ee3nn/Compass7](https://github.com/Ee3nn/Compass7).
 The Pages build runs generation and exports in the student's browser. Only static
 files are fetched; subject choices and TOK confirmations are not sent to GitHub.
-Subject previews, Generate, TOK updates and PNG use the small course-to-period
+The live timetable, TOK updates and PNG use the small course-to-period
 index already loaded with the class catalog. Only the first Excel or calendar
 export loads the self-hosted Python runtime (roughly 12 MB before HTTP compression).
 
@@ -29,7 +29,7 @@ export loads the self-hosted Python runtime (roughly 12 MB before HTTP compressi
    on `main`. Subsequent pushes to `main` test, build and deploy automatically.
 4. Open the URL from the successful **deploy** job (expected:
    `https://ee3nn.github.io/Compass7/`). Check Grade 11 / Class 8, Load example,
-   Generate, confirm Monday P5 and Tuesday P1, and try an export before sharing.
+   confirm Monday P5 and Tuesday P1, and try an export before sharing.
 
 To preview the Pages build without GitHub, use a fresh output directory:
 
@@ -42,6 +42,11 @@ python -m http.server 8080 --bind 127.0.0.1 --directory .pages-preview
 Open `http://127.0.0.1:8080/Compass7/`. Serve only the build's parent directory,
 not the repository. The build downloads a pinned, integrity-checked Pyodide
 runtime; neither Node.js nor the original workbook is needed.
+
+If a subject is selected but the counter stays at **0 of 6** and the grid is blank,
+open the public site and hard refresh it (**Ctrl+Shift+R** in Chrome on Windows).
+An outdated script or catalog can cause this after an update. One subject is enough
+to preview its periods; exports require all six groups and two valid TOK periods.
 
 ## Alternative: managed Python hosting (PythonAnywhere)
 
@@ -75,7 +80,7 @@ This separate deployment uses a WSGI server instead of the Pages build.
 
 5. Click **Reload** and enable **Force HTTPS** if offered. Open the HTTPS address
    shown on your **Web** tab. In a private browser window, select Grade 11 / Class 8,
-   load the example, generate, and confirm TOK on two different days. Share the
+   load the example and confirm TOK on two different days. Share the
    **verified Web-tab address**, not `127.0.0.1`. If you see a server error,
    check the Web tab's error log and verify the ZIP was extracted to `~/compass7`.
 
@@ -99,20 +104,22 @@ Open **http://127.0.0.1:8000** in a browser. Keep the terminal running; press
 Ctrl+C to stop. If that port is in use, run `python app.py --port 8001` instead.
 This is a loopback-only test server, not a production or public school deployment.
 
-1. Select **Grade 11** and **Class 8**, then click **Continue** to see a blank week.
+1. Select **Grade 11** and **Class 8**, then click **Continue** to see compulsory
+   homeroom lessons and all possible TOK periods immediately.
 2. Select a subject and level to see its periods immediately. Replacing or clearing
    a choice updates the grid. **Load example** previews the six highlighted choices.
-3. Choose **3 or 4 HL subjects** among your six subjects, then click **Generate
-   timetable**. A green checkmark and brief highlight confirm successful,
-   clash-free generation; otherwise a message asks you to revise your selections.
-   Generate adds compulsory homeroom lessons and TOK options. Editing a choice
-   returns to the subject-only preview and clears confirmations and export access.
+3. Choose **3 or 4 HL subjects** among six distinct subjects. There is no Generate
+   button: the week and export status update on every change. Under **Customize
+   class colors**, set individual subject, national lesson and TOK colors. Colors
+   are saved in this browser and included in PNG and Excel (not calendar events).
 4. Click **Confirm TOK** on two marked periods on **different days**. Confirming
    one disables other TOK options on that day. Removing it makes that day's
    otherwise eligible options available again. Options overlapping lessons stay disabled.
    Click **Remove TOK** to undo a choice. A third selection is unavailable until
    a confirmed period is removed.
-5. Once exactly two TOK periods are confirmed and there are no lesson clashes,
+5. If a new subject overlaps an already confirmed TOK, both stay on the grid
+   with a warning icon and red outline. Change the subject or remove TOK to resolve
+   the clash. Once all six selections and both TOK periods are valid without clashes,
    download a PNG or an Excel `.xlsx` file.
 6. For Apple Calendar, enter actual term dates, verify the IANA timezone, list
    holiday exclusions, and confirm the weekly pattern before downloading `.ics`.
@@ -121,8 +128,8 @@ This is a loopback-only test server, not a production or public school deploymen
 No student names or accounts are collected. Selections stay in page memory and
 are lost on reload. On Pages they are processed locally; in WSGI mode they are
 sent to the app server but not persisted. Public hosting may keep HTTP access logs.
-Changing subjects, resetting, or changing class clears TOK confirmations; generating
-the same unchanged selections retains them. Each page reload starts at class selection.
+Changing subjects keeps confirmed TOK periods. Resetting selections or changing
+class clears TOK. Each reload starts at class selection. Only color preferences persist.
 
 ## Source handling and known limits
 
@@ -133,7 +140,7 @@ the same unchanged selections retains them. Each page reload starts at class sel
   student timetable or exports; internal provenance is retained for validation.
 - Exactly six distinct subjects are required, one per pictured group, with
   **3 HL + 3 SL** or **4 HL + 2 SL**. The server enforces the same rule for
-  generation and exports. Success animations respect reduced-motion settings.
+  generation and exports.
 - Source aliases are explicit in [timetable.py](timetable.py): for example,
   BUS maps to BM, MATH AA HL to MAA H2, and CS HL2 to CS HL.
   Repeated labels across source rows are deduplicated within each period.

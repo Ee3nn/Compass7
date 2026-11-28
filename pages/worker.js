@@ -5,7 +5,7 @@ async function loadEngine() {
   const runtime = new URL("./runtime/", self.location.href).href;
   importScripts(`${runtime}pyodide.js`);
   const py = await loadPyodide({ indexURL: runtime });
-  const archive = await fetch("./engine.zip");
+  const archive = await fetch("./engine.zip" + self.location.search, { cache: "no-cache" });
   if (!archive.ok) throw new Error(`Timetable data failed to load (${archive.status}).`);
   py.unpackArchive(await archive.arrayBuffer(), "zip", { extractDir: "/compass7" });
   py.runPython(`

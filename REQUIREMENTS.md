@@ -1,8 +1,8 @@
 # Compass7: Student Timetable Generator
 
 Last updated: 2026-11-28
-Project stage: Grade 11, Class 8 is live on GitHub Pages. The live-preview update
-is verified locally but not deployed. School confirmation and native export checks remain pending.
+Project stage: Grade 11, Class 8 with live preview is deployed and verified on
+GitHub Pages. School confirmation and native export checks remain pending.
 
 ## 1. Purpose
 
@@ -31,7 +31,7 @@ allocate teachers, rooms, or lesson times or generate a new school-wide schedule
 | R12 | Show national Physics/Chemistry/Biology together as a compulsory block, as confirmed for this prototype. |
 | R13 | Show all potential TOK periods and assign attendance only after the student explicitly confirms a period. |
 | R14 | Require at least 3 and at most 4 HL subjects among the six selected subjects (3 HL + 3 SL or 4 HL + 2 SL). |
-| R15 | On clicking Generate, show visual success feedback for a valid, clash-free timetable; otherwise clearly ask the student to revise their selections. |
+| R15 | Validate as selections change and show whether export is ready. This replaces the earlier explicit Generate button. |
 | R16 | Remove visible source entries and provenance details from the student interface and exported timetables; retain the underlying data internally. |
 | R17 | Periods previously labelled "No source entry" are confirmed empty classes and must be left blank. |
 | R18 | Name the tool Compass7, but display only the supplied compass image and adjacent 7 in the logo, without an extra Compass7 wordmark. |
@@ -41,7 +41,9 @@ allocate teachers, rooms, or lesson times or generate a new school-wide schedule
 | R22 | Keep TOK as individual periods, never double blocks. Show overlapping potential TOK options but prevent confirmation until their lesson clash is resolved. |
 | R23 | In final exports, every day-cell without a scheduled lesson must be blank, including unmatched electives, unconfirmed TOK, and lunch cells. Retain the day, period, and time headings. |
 | R24 | Save project progress in the user's `Ee3nn/Compass7` repository and host the tool on GitHub Pages itself. Publish only the approved IB11.8 schedule, not the all-school workbook. |
-| R25 | After class selection show a blank timetable. Preview only selected subjects immediately, updating their slots on change or removal. Add compulsory homeroom lessons and TOK options on Generate, not while choosing. |
+| R25 | Always show national lessons and all potential TOK periods on the live timetable. Add, replace or remove subject periods immediately. This supersedes the earlier blank subject-only draft. |
+| R26 | Assign distinct default class colors, allow per-class customization in the preview, PNG and Excel, and remember colors in the same browser. |
+| R27 | Flag simultaneous assigned lessons with a warning icon and red edges. If a new subject clashes with a confirmed TOK, keep both visible and block export until the student resolves it. |
 
 ### Supplied sources and follow-up decisions (2026-11-10)
 
@@ -91,20 +93,18 @@ The broader multi-homeroom flow remains a proposal. The implemented test flow is
 1. Select grade and class on the entry screen, then Continue. All requested
    options are listed, but only Grade 11 and Class 8 are enabled. The server
    also rejects unsupported grade/class combinations.
-2. Start with a blank grid. Select one subject-and-level option from each group,
-   or load the highlighted example; subject periods appear in the grid immediately.
-3. Review the live HL/SL count, then click Generate. Filling all six choices or
-   loading the example no longer generates automatically.
-4. Preview the simplified week, merged double lessons, all potential TOK periods,
-   and any clashes, without source-entry details.
+2. Start with national lessons and all potential TOK periods. Select one subject
+   per group, or load the example; selected subjects appear immediately.
+3. Review the live HL/SL count and clash indicators. No Generate click is required.
+4. Optionally customize class colors; they apply to the grid, PNG and spreadsheet.
 5. Confirm exactly two non-clashing TOK periods. Remove a confirmed period to
    replace it; a third choice is disabled while two are confirmed.
 6. Export once both TOK periods are confirmed and lesson clashes are resolved.
    Calendar export also requires date, timezone, and weekly-pattern confirmation.
 
-Reloading starts at grade/class selection. Changing class, resetting, or editing
-subjects clears the generated result and TOK confirmations and redraws the subject-only draft. Generating again without
-changing subjects preserves the current TOK choices.
+Reloading starts at grade/class selection. Reset and change-class clear the choices,
+but subject edits preserve confirmed TOK, even when they create a visible clash.
+Only class color preferences are saved in local storage.
 
 How the school's course catalog and general timetables are entered, imported,
 maintained, and published for a production service remains undecided.
@@ -148,8 +148,8 @@ Required behavior derived from the confirmed requirements:
 - Include every scheduled occurrence matching a selected subject and level.
 - Exclude unselected alternatives from IBDP blocks.
 - Preserve the general timetable's days and period positions.
-- Refresh the subject-only timetable as selections change; clear success feedback,
-  TOK choices and export access until the final timetable is generated again.
+- Refresh the whole timetable and recompute export access on every change; never
+  silently remove confirmed TOK or hide an assigned clash.
 - Keep the preview and all exports consistent.
 
 Implemented prototype safeguards (school policy beyond the confirmed requirements
@@ -211,16 +211,13 @@ inter-period break. Counts continue to measure individual teaching periods.
 
 Exactly 3 or 4 HL subjects are required. Once six subjects are selected, an invalid
 HL count is highlighted with the current count and instructions to re-choose.
-The Generate button remains available to submit six selections and receive
-validation feedback. Invalid distributions are also rejected by the server,
+There is no Generate button. Invalid distributions are also rejected by the server,
 including direct spreadsheet/calendar export requests.
 
-Successful, clash-free generation shows a green checkmark message, a brief reveal
-animation, and a preview highlight. Success does not remove the provisional/TOK
-warnings. Reduced-motion preferences disable animations while retaining the
-message and colors. Valid HL counts with timetable clashes produce corrective
-feedback instead of success; the conflicting preview remains available for
-inspection and exports remain blocked.
+Export readiness updates automatically. A warning icon, red cell edges and a
+list of affected periods identify clashes. Potential, unconfirmed TOK is not
+counted as attendance. Confirmed TOK remains removable even if a later subject
+overlaps it. Compulsory sciences remain one grouped homeroom class.
 
 ## 6. Export requirements
 
@@ -249,8 +246,8 @@ have generated-file validation but remain pending native application verificatio
 - **AC04:** In a block offering Mathematics AA HL and Mathematics AA SL, selecting
   HL displays only HL; selecting SL displays only SL.
 - **AC05:** Repeated lessons for a selected course all appear in their original slots.
-- **AC06:** Changing a selection immediately updates the draft, invalidates the
-  finalized timetable and disables exports. Generate restores homeroom and TOK.
+- **AC06:** Changing a selection immediately updates the grid and export eligibility;
+  homeroom and TOK remain visible with no separate generation step.
 - **AC07:** Invalid or conflicting input produces an actionable message rather
   than a misleading, apparently complete timetable.
 - **AC08:** The exported image contains the complete, readable personalized timetable.
@@ -260,9 +257,8 @@ have generated-file validation but remain pending native application verificatio
   as the preview.
 - **AC11:** Of six selected subjects, 3 or 4 HL subjects are accepted; 0, 1, 2,
   5, or 6 HL subjects are rejected by generation and export endpoints.
-- **AC12:** Generate produces visible success feedback only for a valid,
-  clash-free result. Invalid counts display corrective instructions. Changing
-  selections clears stale success, and reduced-motion mode disables animation.
+- **AC12:** Show Ready to export only for six valid selections and two TOK on
+  different days with no clashes. Invalid counts display corrective instructions.
 - **AC13:** Source-entry details are absent from the student UI and exports;
   previously "No source entry" slots are blank, without removing any lessons,
   lunch labels, or interactive potential TOK choices.
@@ -308,7 +304,8 @@ have generated-file validation but remain pending native application verificatio
   tests and builds `main`, uploading only the allowlisted site output. The original
   workbook stays local. A loopback server and optional WSGI package are retained.
 - The initial release (`eb7b867`) deployed successfully at `https://ee3nn.github.io/Compass7/`.
-  The locally tested live-preview changes have not been pushed or deployed.
+  Live-preview release `30cee90` has also deployed. Verified that the public site
+  previews LL SL after one selection and generates the six-subject example.
 - Pages validation: all 33 tests passed locally. A clean copy of the staged project
   also built successfully with 32 passes and only the private workbook comparison skipped.
 - Live-preview validation: 33 Python tests and two JavaScript tests passed. Browser
@@ -448,3 +445,5 @@ project instructions will require a later synchronization.
 | 2026-11-28 | Prepared persistent public hosting | User approved sharing IB11.8 via a site under their own account. Added a managed WSGI entry point, deployment ZIP excluding the all-school workbook, and hosting instructions. Seven HTTP tests passed and the extracted ZIP was smoke-tested locally. No hosting account, upload, or public URL was created. |
 | 2026-11-28 | Prepared the first Git checkpoint and GitHub Pages build | Chose `Ee3nn/Compass7` and Pages rather than a separate Python host. Verified the example at `/Compass7/`, six merged lessons, same-day TOK rejection, a 1640 × 1510 PNG, XLSX bytes, and a 72-event calendar spanning a DST change. The repository excludes the all-school workbook. Public deployment awaits an account with write access. |
 | 2026-11-28 | Added a live subject-only grid and removed Python startup from Generate | Confirmed the grid stays empty until subjects are chosen; homeroom lessons and TOK appear on Generate. Browser checks verified blank, select, replace, clear, and example states. First example generation displayed in about 40 ms on local Pages testing, with no Python worker. Initial release is online; this update is local. |
+| 2026-11-28 | Investigated blank preview and disabled generation | Public release `30cee90` shows four LL SL periods and generates the highlighted example. The user confirmed the preview works in a fresh Chrome window. Added cache-versioned preview script/catalog URLs and an actionable startup error for outdated files; these safeguards have not been deployed. |
+| 2026-11-28 | Replaced Generate with a live, color-coded timetable | National lessons and TOK options appear from the start. Edits preserve confirmed TOK, show both assigned classes and red warning edges on overlap, and gate export automatically. Preview, PNG and Excel support per-class colors saved in the browser. Locally passed 34 Python and 3 JS tests and checked the workflow in a Pages-build browser. This redesign has not been published. |

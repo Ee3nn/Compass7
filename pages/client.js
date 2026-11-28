@@ -4,9 +4,10 @@
 let timetableWorker;
 let nextRequest = 0;
 const pendingRequests = new Map();
+const catalogUrl = document.currentScript.dataset.catalog || "./catalog.json";
 
 window.pagesRequest = async (path, payload) => {
-  if (path === "/api/catalog") return fetch("./catalog.json");
+  if (path === "/api/catalog") return fetch(catalogUrl, { cache: "no-cache" });
   if (path === "/api/generate" || path === "/api/export/png") {
     if (!catalog.availableClasses.some(c => c.grade === payload.grade && c.class === payload.class)) {
       throw new Error("Only Grade 11, Class 8 is available in this prototype.");
@@ -16,7 +17,7 @@ window.pagesRequest = async (path, payload) => {
     return Response.json(result);
   }
   if (!timetableWorker) {
-    timetableWorker = new Worker("./worker.js");
+    timetableWorker = new Worker("./worker.js" + new URL(catalogUrl, document.baseURI).search);
     timetableWorker.onmessage = ({ data }) => {
       const request = pendingRequests.get(data.id);
       if (!request) return;

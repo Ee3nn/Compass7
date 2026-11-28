@@ -44,28 +44,29 @@
           <div id="course-groups"></div>
           <div class="form-footer">
             <p class="small"><span id="selection-count">0 of 6 selected</span><span class="divider">/</span><span id="level-count">0 HL / 0 SL</span></p>
-            <button id="generate" class="primary" type="submit" disabled>Generate timetable</button>
           </div>
         </form>
         <p id="selection-error" class="error" role="alert" hidden></p>
-        <p id="generation-success" class="success" role="status" hidden></p>
       </section>
 
       <section id="preview-panel" class="panel" aria-labelledby="preview-title">
         <div class="section-heading"><h2 id="preview-title">Your week</h2><span id="preview-status" class="status" role="status">Live subject preview</span></div>
-        <p id="draft-hint" class="small muted">Subjects appear as you choose them. Generate your timetable to add homeroom lessons and choose TOK.</p>
-        <div id="tok-controls" hidden>
+        <p class="small muted">Homeroom lessons are already on your timetable. Choose your subjects and confirm two TOK periods to unlock exports.</p>
+        <details class="notes">
+          <summary>Customize class colors</summary>
+          <p id="color-note" class="small">Saved in this browser. Colors also apply to PNG and Excel.</p>
+          <div id="class-colors"></div><button id="reset-colors" class="text-button" type="button">Restore default colors</button>
+        </details>
+        <div id="tok-controls">
           <div class="tok-toolbar">
             <div><strong id="tok-count">0 / 2 TOK confirmed</strong><p class="small">Click a potential TOK period to confirm it. Use Remove to change your choice.</p></div>
             <span class="small muted">Choose two different days. One TOK class per day.</span>
           </div>
-          <p id="tok-error" class="error" role="alert" hidden></p>
-          <p id="tok-message" class="sr-only" role="status" aria-live="polite"></p>
         </div>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Weekly timetable; scroll horizontally on smaller screens">
           <table id="timetable"><caption class="sr-only">Grade 11 Class 8 weekly timetable</caption></table>
         </div>
-        <div id="result" hidden>
+        <div id="result">
           <div class="week-summary"><span><strong id="ib-count"></strong> IB periods</span><span><strong id="national-count"></strong> homeroom periods</span><span id="hl-sl"></span><span>Double lessons are joined.</span></div>
           <details class="notes">
             <summary>Timetable notes</summary>

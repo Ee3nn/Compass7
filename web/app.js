@@ -6,7 +6,8 @@ let catalog;
 let classContext = null;
 let current = null;
 let revision = 0;
-let busy = false;
+let customColors = {};
+const colorStorage = "compass7.ib11-8.class-colors";
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -35,135 +36,83 @@ function selectedIds() {
   return catalog.groups.map((group) => $(group.id).value);
 }
 
-function updateButtons() {
-  $("generate").disabled = busy || !classContext || selectedIds().some((id) => !id);
-  $("generate").setAttribute("aria-busy", String(busy));
-  exportButtons.forEach((id) => { $(id).disabled = busy || !current?.canExport; });
-  document.querySelectorAll(".tok-button").forEach((button) => {
-    button.disabled = busy || button.dataset.unavailable === "true";
-  });
-}
-
-function invalidate() {
-  revision += 1;
-  busy = false;
-  current = null;
-  $("generation-success").hidden = true;
-  $("generation-success").textContent = "";
-  $("preview-panel").classList.remove("generation-complete");
-  $("preview-status").className = "status";
-  $("preview-status").textContent = "Live subject preview";
+function refreshWeek(tokSelections = current?.tokSelections || []) {
+  revision++;
   $("export-message").textContent = "";
-  $("tok-message").textContent = "";
-  setError("selection-error", "");
-  setError("tok-error", "");
-  const draft = showDraft();
-  const chosen = draft.selections;
-  const hl = draft.hlCount;
-  const valid = hl >= catalog.hlRange.min && hl <= catalog.hlRange.max;
-  $("selection-count").textContent = `${chosen.length} of 6 selected`;
-  $("level-count").textContent = `${hl} HL / ${chosen.length - hl} SL`;
-  $("level-count").classList.toggle("invalid-levels", chosen.length === 6 && !valid);
-  if (chosen.length === 6) {
-    $("preview-status").textContent = valid ? "Ready to generate" : "Adjust HL subjects";
-    if (!valid) setError("selection-error", `You selected ${hl} HL subjects. Choose 3 or 4 HL subjects, then generate again.`);
-  }
-  if (draft.conflicts.length) $("preview-status").textContent = `${draft.conflicts.length} timetable clashes`;
-  updateButtons();
-}
-
-function showDraft() {
-  $("result").hidden = true;
-  $("tok-controls").hidden = true;
-  $("draft-hint").hidden = false;
-  const draft = buildWeek(catalog, selectedIds(), [], true);
-  drawTable(draft);
-  return draft;
-}
-
-async function generate(tokSelections = [], updatingTok = false) {
-  if (!classContext) {
-    setError("class-error", "Choose your grade and class first.");
-    return;
-  }
-  const version = ++revision;
-  const focusedTok = updatingTok ? document.activeElement?.getAttribute("data-tok") : null;
-  busy = true;
-  $("generation-success").hidden = true;
-  $("preview-panel").classList.remove("generation-complete");
-  setError("selection-error", "");
-  setError("tok-error", "");
-  $("export-message").textContent = "";
-  if (!updatingTok) {
-    if (current) showDraft();
-    current = null;
-  }
-  updateButtons();
-  $("preview-status").textContent = updatingTok ? "Updating TOK…" : "Generating…";
-  try {
-    const result = await (await request("/api/generate", {
-      ...classContext, selections: selectedIds(), tokSelections,
-    })).json();
-    if (version !== revision) return;
-    current = result;
-    render(result, !updatingTok);
-    if (updatingTok) $("tok-message").textContent = `${result.tokCount} of 2 TOK periods confirmed.`;
-  } catch (error) {
-    if (version !== revision) return;
-    if (updatingTok && current) {
-      render(current, false);
-      setError("tok-error", error.message);
-    } else {
-      $("preview-status").textContent = "Check your selections";
-      setError("selection-error", error.message);
-    }
-  } finally {
-    if (version === revision) {
-      busy = false;
-      updateButtons();
-      if (focusedTok) {
-        const button = [...document.querySelectorAll(".tok-button")].find((item) => item.dataset.tok === focusedTok);
-        if (button && !button.disabled) button.focus({ preventScroll: true });
-      }
-    }
-  }
+  const result = buildWeek(catalog, selectedIds(), tokSelections, true);
+  current = result;
+  const count = result.selections.length;
+  $("selection-count").textContent = `${count} of 6 selected`;
+  $("level-count").textContent = `${result.hlCount} HL / ${count - result.hlCount} SL`;
+  const clashing = result.conflicts.length > 0;
+  const issues = [result.selectionIssue, clashing ? `Clash: ${result.conflicts.join(", ")}. Change a subject or remove the overlapping TOK.` : ""].filter(Boolean);
+  setError("selection-error", issues.join(" "));
+  const remaining = [];
+  if (count < 6) remaining.push(`Select ${6 - count} more subject${count === 5 ? "" : "s"}`);
+  if (result.tokCount < 2) remaining.push(`Confirm ${2 - result.tokCount} more TOK period${result.tokCount === 1 ? "" : "s"}`);
+  $("preview-status").textContent = result.canExport ? "Ready to export" : issues.length ? "Check highlighted selections" : remaining.join(" · ");
+  $("preview-status").classList.toggle("generated", result.canExport);
+  $("export-hint").textContent = result.canExport ? "Your timetable is ready to export." :
+    issues.length ? "Resolve the selection warnings before exporting." : remaining.join(" · ");
+  $("ib-count").textContent = result.ibPeriods;
+  $("national-count").textContent = result.nationalPeriods;
+  $("hl-sl").textContent = $("level-count").textContent;
+  $("tok-count").textContent = `${result.tokCount} / 2 TOK confirmed`;
+  $("warnings").replaceChildren(...result.warnings.map((w) => node("li", "", w)));
+  renderColors(result);
+  drawTable(result);
+  exportButtons.forEach(id => { $(id).disabled = !result.canExport; });
 }
 
 function toggleTok(id) {
-  if (!current || busy) return;
   const chosen = current.tokSelections;
-  const removing = chosen.includes(id);
-  if (!removing && chosen.length >= 2) {
-    setError("tok-error", "Remove a confirmed TOK period before choosing another.");
-    return;
-  }
-  generate(removing ? chosen.filter((key) => key !== id) : [...chosen, id], true);
+  refreshWeek(chosen.includes(id) ? chosen.filter(key => key !== id) : [...chosen, id]);
+  document.querySelector(`[data-tok="${id}"]`)?.focus({ preventScroll: true });
 }
 
-function render(result, celebrate) {
-  $("draft-hint").hidden = true;
-  $("tok-controls").hidden = false;
-  $("result").hidden = false;
-  $("preview-status").textContent = result.conflicts.length ? `${result.conflicts.length} timetable clashes` :
-    result.canExport ? "Ready to export" : "Choose two TOK periods";
-  $("preview-status").className = result.conflicts.length ? "status" : "status generated";
-  if (result.conflicts.length) {
-    setError("selection-error", "Some lessons clash. Re-choose the conflicting subjects or sections and generate again.");
-  } else if (celebrate) {
-    $("generation-success").textContent = `Timetable generated! ${result.hlCount} HL + ${6 - result.hlCount} SL. ${result.canExport ? "Two TOK periods confirmed." : "Now confirm your two TOK periods."}`;
-    $("generation-success").hidden = false;
-    $("preview-panel").classList.add("generation-complete");
+function classColor(label) {
+  return customColors[label] || catalog.colors[label];
+}
+
+function ink(hex) {
+  const [r, g, b] = hex.slice(1).match(/../g).map(c => parseInt(c, 16) / 255)
+    .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return .2126 * r + .7152 * g + .0722 * b < .179 ? "#ffffff" : "#000000";
+}
+
+function paint(element, label) {
+  const color = classColor(label);
+  element.style.backgroundColor = color;
+  element.style.color = ink(color);
+}
+
+function storeColors() {
+  try {
+    localStorage.setItem(colorStorage, JSON.stringify(customColors));
+    $("color-note").textContent = "Saved in this browser. Colors also apply to PNG and Excel.";
+  } catch {
+    $("color-note").textContent = "Colors apply for this visit; your browser could not save them.";
   }
-  $("ib-count").textContent = result.ibPeriods;
-  $("national-count").textContent = result.nationalPeriods;
-  $("hl-sl").textContent = `${result.hlCount} HL / ${6 - result.hlCount} SL`;
-  $("tok-count").textContent = `${result.tokCount} / 2 TOK confirmed`;
-  $("export-hint").textContent = result.conflicts.length ? "Resolve lesson clashes before exporting." :
-    result.canExport ? "Two TOK periods confirmed. Your timetable is ready to export." :
-      `Confirm ${2 - result.tokCount} more TOK ${result.tokCount === 1 ? "period" : "periods"} to unlock exports.`;
-  $("warnings").replaceChildren(...result.warnings.map((w) => node("li", "", w)));
-  drawTable(result);
-  updateButtons();
+}
+
+function renderColors(result) {
+  const labels = new Set([...result.selections.map(c => c.label), "TOK",
+    ...catalog.week.map(s => s.national).filter(Boolean)]);
+  $("class-colors").replaceChildren(...[...labels].map(name => {
+    const label = node("label", "color-choice");
+    const input = node("input");
+    input.type = "color";
+    input.value = classColor(name);
+    input.addEventListener("input", () => {
+      customColors[name] = input.value;
+      revision++;
+      $("export-message").textContent = "";
+      drawTable(current);
+    });
+    input.addEventListener("change", storeColors);
+    label.append(input, document.createTextNode(name));
+    return label;
+  }));
 }
 
 function drawTable(result) {
@@ -192,8 +141,13 @@ function drawTable(result) {
       const td = node("td", block.conflict ? "conflict" : kind === "tok" ? "tok-confirmed" : kind);
       td.rowSpan = block.span;
       td.dataset.slot = block.id;
-      if (block.conflict) td.append(node("span", "conflict-label", "CLASH"));
-      block.lessons.forEach((lesson) => td.append(node("div", "lesson", lesson.label)));
+      if (block.conflict) td.append(node("span", "conflict-label", "\u26a0 Time clash"));
+      else if (block.lessons.length) paint(td, block.lessons[0].label);
+      block.lessons.forEach((lesson) => {
+        const label = node("div", "lesson", lesson.label);
+        if (block.conflict) paint(label, lesson.label);
+        td.append(label);
+      });
       if (block.span === 2) td.append(node("small", "block-time", `${block.period} · ${block.start}–${block.end}`));
       if (!block.lessons.length && !block.tokOptions.length && block.emptyLabel) {
         td.append(node("span", "empty-slot", block.emptyLabel));
@@ -207,7 +161,8 @@ function drawTable(result) {
         const button = node("button", `tok-button${option.confirmed ? " confirmed" : ""}`, text);
         button.type = "button";
         button.dataset.tok = option.id;
-        button.dataset.unavailable = String(option.blocked || option.dayTaken || full);
+        button.disabled = !option.confirmed && (option.blocked || option.dayTaken || full);
+        button.style.borderLeft = `5px solid ${classColor("TOK")}`;
         button.setAttribute("aria-label", `${text}, ${result.days[day]}, ${option.start}–${option.end}`);
         button.setAttribute("aria-pressed", String(option.confirmed));
         button.addEventListener("click", () => toggleTok(option.id));
@@ -291,12 +246,12 @@ async function imageBlob(result) {
   for (const block of result.blocks) {
     const x = 40 + periodWidth + block.day * width;
     const y = bodyTop + block.index * rowHeight;
-    const kind = block.lessons[0]?.kind;
-    ctx.fillStyle = kind === "tok" ? "#f7edd3" : kind === "national" ? "#f0f3f7" : kind ? "#eef6f1" : "#ffffff";
+    const color = block.lessons.length ? classColor(block.lessons[0].label) : "#ffffff";
+    ctx.fillStyle = color;
     ctx.fillRect(x, y, width, rowHeight * block.span);
     ctx.strokeStyle = "#dce5df";
     ctx.strokeRect(x, y, width, rowHeight * block.span);
-    ctx.fillStyle = "#233b36";
+    ctx.fillStyle = ink(color);
     ctx.font = "19px 'Segoe UI', sans-serif";
     const text = block.lessons.map((l) => l.label).join(" / ");
     const lines = textLines(ctx, text, width - 24);
@@ -317,12 +272,16 @@ async function imageBlob(result) {
 }
 
 async function exportFile(format) {
-  if (!current?.canExport || busy) {
+  if (!current?.canExport) {
     $("export-message").textContent = "Resolve clashes and confirm exactly two TOK periods before exporting.";
     return;
   }
   const version = revision;
   const payload = { ...classContext, selections: current.selections.map((c) => c.id), tokSelections: current.tokSelections };
+  if (format === "xlsx") {
+    const active = new Set(current.slots.flatMap(s => s.lessons.map(l => l.label)));
+    payload.colors = Object.fromEntries(Object.entries(customColors).filter(([label]) => active.has(label)));
+  }
   $("export-message").textContent = window.pagesRequest && format !== "png" ?
     "Preparing download… The first Excel or calendar export may take longer while the export tools load." : "Preparing download…";
   try {
@@ -351,6 +310,16 @@ function classAvailable() {
 async function start() {
   try {
     catalog = await (await request("/api/catalog")).json();
+    if (typeof buildWeek !== "function" || !Array.isArray(catalog?.week) || !catalog.week.length || !Array.isArray(catalog.notes) || !catalog.colors?.TOK) {
+      throw new Error("Missing or outdated timetable files. Hard refresh this page (Ctrl+Shift+R on Windows)");
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(colorStorage) || "{}");
+      customColors = Object.fromEntries(Object.entries(saved).filter(([k, v]) =>
+        Object.hasOwn(catalog.colors, k) && typeof v === "string" && /^#[\da-f]{6}$/i.test(v)));
+    } catch {
+      $("color-note").textContent = "Saved colors could not be loaded. Default colors are in use.";
+    }
     for (const [id, values, field] of [["grade", catalog.grades, "grade"], ["homeroom", catalog.classes, "class"]]) {
       for (const value of values) {
         const available = catalog.availableClasses.some((c) => c[field] === value);
@@ -373,7 +342,7 @@ async function start() {
       $("workspace").hidden = false;
       $("class-controls").hidden = false;
       setError("class-error", "");
-      invalidate();
+      refreshWeek([]);
       $("g1").focus();
     });
     $("change-class").addEventListener("click", () => {
@@ -381,7 +350,8 @@ async function start() {
       $("selection-form").reset();
       $("class-form").reset();
       $("continue").disabled = true;
-      invalidate();
+      revision++;
+      current = null;
       $("workspace").hidden = true;
       $("class-controls").hidden = true;
       $("class-screen").hidden = false;
@@ -405,20 +375,18 @@ async function start() {
         option.disabled = !course.available;
         select.append(option);
       });
-      select.addEventListener("change", invalidate);
+      select.addEventListener("change", () => refreshWeek());
       wrapper.append(label, select);
       return wrapper;
     }));
     $("example").disabled = false;
     $("example").addEventListener("click", () => {
       catalog.groups.forEach((group, i) => { $(group.id).value = catalog.example[i]; });
-      invalidate();
+      refreshWeek();
     });
-    $("reset").addEventListener("click", () => { $("selection-form").reset(); invalidate(); });
-    $("selection-form").addEventListener("submit", (event) => {
-      event.preventDefault();
-      generate(current ? current.tokSelections : []);
-    });
+    $("reset").addEventListener("click", () => { $("selection-form").reset(); refreshWeek([]); });
+    $("selection-form").addEventListener("submit", event => event.preventDefault());
+    $("reset-colors").addEventListener("click", () => { customColors = {}; storeColors(); refreshWeek(); });
     exportButtons.forEach((id) => $(id).addEventListener("click", () => exportFile(id)));
   } catch (error) {
     setError("startup-error", `Could not load Compass7: ${error.message}. Check your connection and reload.`);

@@ -59,7 +59,7 @@ def application(environ, start_response):
             exportable(result)
             return reply(200, result)
         if path == "/api/export/xlsx":
-            return send(200, spreadsheet(result),
+            return send(200, spreadsheet(result, payload.get("colors")),
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         "Compass7-IB11-8.xlsx")
         return send(200, calendar(result, payload.get("calendar")), "text/calendar", "Compass7-IB11-8.ics")

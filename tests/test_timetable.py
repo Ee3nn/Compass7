@@ -263,6 +263,27 @@ class ExportTests(unittest.TestCase):
         self.result = generate(EXAMPLE, TOK)
         self.settings = {"start": "2026-11-09", "end": "2026-11-13", "timezone": "Asia/Shanghai"}
 
+    def test_custom_spreadsheet_colors_follow_lessons_not_empty_slots(self):
+        palette = {"TOK": "#152535", "LL SL": "#adbeef", "地理": "#dfedfa"}
+        with ZipFile(BytesIO(spreadsheet(self.result, palette))) as archive:
+            ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+            styles = ElementTree.fromstring(archive.read("xl/styles.xml"))
+            xfs, fills = styles.find(ns+"cellXfs"), styles.find(ns+"fills")
+            sheet = ElementTree.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+            cells = {c.get("r"): xfs[int(c.get("s"))] for c in sheet.iter(ns+"c")}
+            for block in self.result["blocks"]:
+                for offset in range(block["span"]):
+                    xf = cells[f"{chr(67+block['day'])}{5+block['index']+offset}"]
+                    fill = int(xf.get("fillId"))
+                    if not block["lessons"]:
+                        self.assertEqual(fill, 0)
+                    else:
+                        label = block["lessons"][0]["label"]
+                        expected = palette.get(label, catalog()["colors"][label])
+                        self.assertEqual(fills[fill].find(".//"+ns+"fgColor").get("rgb"), "FF"+expected[1:].upper())
+        with self.assertRaises(ValidationError):
+            spreadsheet(self.result, {"TOK": "not-a-color"})
+
     def test_spreadsheet_all_cells_match_preview(self):
         with ZipFile(BytesIO(spreadsheet(self.result))) as archive:
             self.assertIsNone(archive.testzip())

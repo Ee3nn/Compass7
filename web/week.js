@@ -1,27 +1,27 @@
 "use strict";
 
 // The catalog maps course IDs (including level and section) to actual class periods.
-function buildWeek(catalog, ids, tokSelections = [], draft = false) {
+function buildWeek(catalog, ids, tokSelections = [], editing = false) {
   const { groups, days, week, hlRange } = catalog;
   if (!Array.isArray(ids) || ids.length !== groups.length) throw new Error("Choose one course from each group.");
   const selections = groups.flatMap((group, i) => {
-    if (draft && !ids[i]) return [];
+    if (editing && !ids[i]) return [];
     const course = group.courses.find(c => c.id === ids[i] && c.available);
     if (!course) throw new Error(`Choose an available course in Group ${i + 1}.`);
     return [{ ...course, group: i + 1 }];
   });
   const hlCount = selections.filter(c => c.level === "HL").length;
-  if (!draft && new Set(selections.map(c => c.subject)).size !== groups.length) {
-    throw new Error("Choose six distinct subjects; the same subject cannot fill two groups.");
-  }
-  if (!draft && (hlCount < hlRange.min || hlCount > hlRange.max)) {
-    throw new Error(`You selected ${hlCount} HL subjects. Choose ${hlRange.min} or ${hlRange.max} HL subjects, then generate again.`);
-  }
+  const complete = selections.length === groups.length;
+  const selectionIssue = new Set(selections.map(c => c.subject)).size !== selections.length ?
+    "Choose six distinct subjects; the same subject cannot fill two groups." :
+    complete && (hlCount < hlRange.min || hlCount > hlRange.max) ?
+      `You selected ${hlCount} HL subjects. Choose ${hlRange.min} or ${hlRange.max} HL subjects.` : "";
+  if (!editing && selectionIssue) throw new Error(selectionIssue);
   const slots = week.map(({ courses, national, ...slot }) => {
     const lessons = selections.filter(c => courses.includes(c.id)).map(c => ({ label: c.label, kind: "ib", group: c.group }));
-    if (!draft && national) lessons.unshift({ label: national, kind: "national" });
-    return { ...slot, lessons, conflict: lessons.length > 1, emptyLabel: draft ? "" : slot.emptyLabel,
-      possibleTok: !draft && slot.possibleTok, tokBlocked: !!lessons.length, tokConfirmed: false };
+    if (national) lessons.unshift({ label: national, kind: "national" });
+    return { ...slot, lessons, conflict: lessons.length > 1, emptyLabel: complete ? slot.emptyLabel : "",
+      tokBlocked: !!lessons.length, tokConfirmed: false };
   });
   const tokDays = new Set();
   if (!Array.isArray(tokSelections) || tokSelections.length > 2 || new Set(tokSelections).size !== tokSelections.length) {
@@ -30,11 +30,12 @@ function buildWeek(catalog, ids, tokSelections = [], draft = false) {
   for (const id of tokSelections) {
     const slot = slots.find(s => s.id === id);
     if (!slot?.possibleTok) throw new Error("Choose TOK only from the marked potential periods.");
-    if (slot.tokBlocked) throw new Error(`TOK clashes with a lesson on ${days[slot.day]} ${slot.period}.`);
+    if (slot.tokBlocked && !editing) throw new Error(`TOK clashes with a lesson on ${days[slot.day]} ${slot.period}.`);
     if (tokDays.has(slot.day)) throw new Error(`TOK is already scheduled on ${days[slot.day]}. Choose a different day.`);
     tokDays.add(slot.day);
     slot.tokConfirmed = true;
     slot.lessons.push({ label: "TOK", kind: "tok" });
+    slot.conflict = slot.lessons.length > 1;
   }
   const conflicts = slots.filter(s => s.conflict).map(s => `${days[s.day]} ${s.period}`);
   const warnings = [...catalog.notes];
@@ -45,7 +46,7 @@ function buildWeek(catalog, ids, tokSelections = [], draft = false) {
     ibPeriods: slots.reduce((n, s) => n + s.lessons.filter(l => l.kind === "ib").length, 0),
     nationalPeriods: slots.filter(s => s.lessons.some(l => l.kind === "national")).length,
     tokSelections: slots.filter(s => s.tokConfirmed).map(s => s.id), tokCount: tokSelections.length,
-    canExport: !draft && !conflicts.length && tokSelections.length === 2,
+    selectionIssue, canExport: complete && !selectionIssue && !conflicts.length && tokSelections.length === 2,
   };
 }
 

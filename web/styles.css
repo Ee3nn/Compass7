@@ -70,9 +70,13 @@ td { height: 82px; vertical-align: middle; font-size: 12px; }
 td.ib { background: #eef6f1; }
 td.national { background: #f0f3f7; }
 td.tok-confirmed { background: #f7edd3; }
-td.conflict { background: #fff1ed; box-shadow: inset 0 0 0 2px #cf826c; }
+td.conflict { background: #fff5f4; box-shadow: inset 0 0 0 3px #c51d2e; }
+td.conflict .lesson { border-radius: 3px; padding: 2px 6px; margin: 3px 0; }
+#class-colors { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+.color-choice { display: flex; align-items: center; gap: 8px; color: #233b36; }
+.color-choice input[type=color] { width: 36px; height: 30px; padding: 2px; margin: 0; cursor: pointer; }
 .lesson { font-weight: 600; line-height: 1.6; }
-.block-time { display: block; font-size: 10px; color: var(--muted); margin-top: 5px; }
+.block-time { display: block; font-size: 10px; color: inherit; margin-top: 5px; }
 .empty-slot { font-size: 10px; color: #88948e; }
 .break-row td, .break-row th { height: 42px; background: #fafbf9; }
 .conflict-label { display: block; font-size: 10px; color: #963d29; margin-bottom: 5px; font-weight: 700; }

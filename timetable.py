@@ -2,6 +2,7 @@
 
 from datetime import date, datetime, time, timedelta, timezone
 from io import BytesIO
+from colorsys import hls_to_rgb
 import json
 from pathlib import Path
 import re
@@ -109,6 +110,23 @@ def index_slot(source):
 
 
 WEEK = [index_slot(source) for source in DATA["slots"]]
+
+
+def class_colors():
+    colors = {}
+    for group_index, group in enumerate(GROUPS):
+        for i, c in enumerate(group["courses"]):
+            hue = (group_index * 60 + (i * 7) % 39) / 360
+            rgb = hls_to_rgb(hue, .84 - (i % 3) * .045, .66)
+            colors[c["label"]] = "#" + "".join(f"{round(channel * 255):02x}" for channel in rgb)
+    national = sorted({slot["national"] for slot in WEEK if slot["national"]})
+    for i, label in enumerate(national):
+        rgb = hls_to_rgb((.58 + i * .382) % 1, .84, .34)
+        colors[label] = "#" + "".join(f"{round(channel * 255):02x}" for channel in rgb)
+    return {**colors, "TOK": "#f0c865"}
+
+
+CLASS_COLORS = class_colors()
 WEEK_NOTES = [
     "National Physics / Chemistry / Biology are kept together as a compulsory block.",
     "Unmatched elective slots are not confirmed free periods. Verify with school.",
@@ -118,7 +136,7 @@ WEEK_NOTES = [
 def catalog():
     return {
         "homeroom": DATA["homeroom"], "days": DATA["days"], "week": WEEK, "notes": WEEK_NOTES,
-        "source": DATA["source"], "sourceRows": DATA["rows"], "example": EXAMPLE,
+        "source": DATA["source"], "sourceRows": DATA["rows"], "example": EXAMPLE, "colors": CLASS_COLORS,
         "hlRange": {"min": HL_MIN, "max": HL_MAX},
         "grades": [10, 11, 12], "classes": list(range(1, 11)),
         "availableClasses": [{"grade": 11, "class": 8}],
@@ -152,7 +170,7 @@ def generate(selections, tok_selections=None, grade=11, homeroom=8):
     if not HL_MIN <= hl_count <= HL_MAX:
         raise ValidationError(
             f"You selected {hl_count} HL subjects. Choose {HL_MIN} or {HL_MAX} HL subjects "
-            "among your six subjects, then click Generate again."
+            "among your six subjects."
         )
     slots = []
     conflicts = []
@@ -259,8 +277,18 @@ def slot_text(slot):
     return " | ".join(lesson["label"] for lesson in slot["lessons"])
 
 
-def spreadsheet(result):
+def spreadsheet(result, colors=None):
     exportable(result)
+    if colors is None:
+        colors = {}
+    if not isinstance(colors, dict) or any(
+        label not in CLASS_COLORS or not isinstance(color, str) or not re.fullmatch(r"#[a-fA-F0-9]{6}", color)
+        for label, color in colors.items()
+    ):
+        raise ValidationError("Class colors must be six-digit hex colors for known classes.")
+    palette = {**CLASS_COLORS, **colors}
+    fills = {}
+    cell_styles = {}
     rows = [
         ["Compass7 / IB11.8 - PROVISIONAL timetable"],
         ["Two TOK periods confirmed by student; verify the timetable with school."],
@@ -273,15 +301,21 @@ def spreadsheet(result):
                      *[slot_text(result["slots"][day * 12 + index]) for day in range(5)]])
     merges = []
     for block in result["blocks"]:
+        row, col = block["index"] + 4, block["day"] + 2
+        if block["lessons"]:
+            color = palette[block["lessons"][0]["label"]].upper()[1:]
+            style = fills.setdefault(color, len(fills) + 2)
+            for offset in range(block["span"]):
+                cell_styles[row + offset + 1, col] = style
         if block["span"] == 2:
-            row, col = block["index"] + 4, block["day"] + 2
             rows[row + 1][col] = ""
             merges.append(f'<mergeCell ref="{chr(65 + col)}{row + 1}:{chr(65 + col)}{row + 2}"/>')
     merge_xml = f'<mergeCells count="{len(merges)}">{"".join(merges)}</mergeCells>' if merges else ""
 
     def cell(value, row, column):
         ref = f"{chr(65 + column)}{row}"
-        return f'<c r="{ref}" t="inlineStr" s="1"><is><t xml:space="preserve">{escape(str(value))}</t></is></c>'
+        style = cell_styles.get((row, column), 1)
+        return f'<c r="{ref}" t="inlineStr" s="{style}"><is><t xml:space="preserve">{escape(str(value))}</t></is></c>'
 
     sheet_rows = "".join(
         f'<row r="{r}" ht="60" customHeight="1">' +
@@ -289,6 +323,13 @@ def spreadsheet(result):
         for r, values in enumerate(rows, 1)
     )
     ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    fill_xml = "".join(f'<fill><patternFill patternType="solid"><fgColor rgb="FF{color}"/><bgColor indexed="64"/></patternFill></fill>' for color in fills)
+    def font_id(color):
+        values = [int(color[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        r, g, b = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in values]
+        return int(.2126 * r + .7152 * g + .0722 * b < .179)
+
+    style_xml = "".join(f'<xf numFmtId="0" fontId="{font_id(color)}" fillId="{index}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>' for color, index in fills.items())
     parts = {
         "[Content_Types].xml": '''<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -305,7 +346,10 @@ def spreadsheet(result):
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
 <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>''',
-        "xl/styles.xml": f'''<styleSheet xmlns="{ns}"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>''',
+        "xl/styles.xml": f'''<styleSheet xmlns="{ns}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+<fills count="{2 + len(fills)}"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>{fill_xml}</fills>
+<borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="{2 + len(fills)}"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>{style_xml}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>''',
         "xl/worksheets/sheet1.xml": f'''<worksheet xmlns="{ns}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="2" width="18" customWidth="1"/><col min="3" max="7" width="35" customWidth="1"/></cols><sheetData>{sheet_rows}</sheetData>{merge_xml}</worksheet>''',
     }
     buffer = BytesIO()

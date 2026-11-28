@@ -36,11 +36,21 @@ def build(output, tarball):
 
     for name in ("app.js", "week.js", "styles.css", "compass.png"):
         shutil.copyfile(ROOT / "web" / name, output / name)
-    html = (ROOT / "web/index.html").read_text(encoding="utf-8")
-    (output / "index.html").write_text(html.replace("<!-- pages-client -->", '<script src="./client.js" defer></script>'), encoding="utf-8")
     for name in ("client.js", "worker.js"):
         shutil.copyfile(ROOT / "pages" / name, output / name)
     (output / "catalog.json").write_text(json.dumps(catalog(), ensure_ascii=False), encoding="utf-8")
+    # Keep the preview scripts and their data on the same browser cache revision.
+    scripts = ("app.js", "week.js", "client.js")
+    digest = hashlib.sha256()
+    for name in (*scripts, "catalog.json", "styles.css", "worker.js"):
+        digest.update(hashlib.sha256((output / name).read_bytes()).digest())
+    revision = digest.hexdigest()[:16]
+    html = (ROOT / "web/index.html").read_text(encoding="utf-8")
+    html = html.replace("<!-- pages-client -->", f'<script src="./client.js" data-catalog="./catalog.json?v={revision}" defer></script>')
+    for name in scripts:
+        html = html.replace(f'src="./{name}"', f'src="./{name}?v={revision}"')
+    html = html.replace('href="./styles.css"', f'href="./styles.css?v={revision}"')
+    (output / "index.html").write_text(html, encoding="utf-8")
     with ZipFile(output / "engine.zip", "w", ZIP_DEFLATED) as bundle:
         for name in ("timetable.py", "compass7_wsgi.py", "data/ib11-8.json"):
             bundle.write(ROOT / name, name)
