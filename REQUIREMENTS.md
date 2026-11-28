@@ -1,8 +1,8 @@
 # Compass7: Student Timetable Generator
 
 Last updated: 2026-11-28
-Project stage: Working Grade 11, Class 8 prototype with a locally tested GitHub
-Pages build. Public deployment, school confirmation and native export checks are pending.
+Project stage: Grade 11, Class 8 is live on GitHub Pages. The live-preview update
+is verified locally but not deployed. School confirmation and native export checks remain pending.
 
 ## 1. Purpose
 
@@ -41,6 +41,7 @@ allocate teachers, rooms, or lesson times or generate a new school-wide schedule
 | R22 | Keep TOK as individual periods, never double blocks. Show overlapping potential TOK options but prevent confirmation until their lesson clash is resolved. |
 | R23 | In final exports, every day-cell without a scheduled lesson must be blank, including unmatched electives, unconfirmed TOK, and lunch cells. Retain the day, period, and time headings. |
 | R24 | Save project progress in the user's `Ee3nn/Compass7` repository and host the tool on GitHub Pages itself. Publish only the approved IB11.8 schedule, not the all-school workbook. |
+| R25 | After class selection show a blank timetable. Preview only selected subjects immediately, updating their slots on change or removal. Add compulsory homeroom lessons and TOK options on Generate, not while choosing. |
 
 ### Supplied sources and follow-up decisions (2026-11-10)
 
@@ -90,7 +91,8 @@ The broader multi-homeroom flow remains a proposal. The implemented test flow is
 1. Select grade and class on the entry screen, then Continue. All requested
    options are listed, but only Grade 11 and Class 8 are enabled. The server
    also rejects unsupported grade/class combinations.
-2. Select one subject-and-level option from each group, or load the highlighted example.
+2. Start with a blank grid. Select one subject-and-level option from each group,
+   or load the highlighted example; subject periods appear in the grid immediately.
 3. Review the live HL/SL count, then click Generate. Filling all six choices or
    loading the example no longer generates automatically.
 4. Preview the simplified week, merged double lessons, all potential TOK periods,
@@ -101,7 +103,7 @@ The broader multi-homeroom flow remains a proposal. The implemented test flow is
    Calendar export also requires date, timezone, and weekly-pattern confirmation.
 
 Reloading starts at grade/class selection. Changing class, resetting, or editing
-subjects clears the preview and TOK confirmations. Generating again without
+subjects clears the generated result and TOK confirmations and redraws the subject-only draft. Generating again without
 changing subjects preserves the current TOK choices.
 
 How the school's course catalog and general timetables are entered, imported,
@@ -132,8 +134,8 @@ Internal provenance is retained for validation, but per-cell source entries,
 selection alias hints, row references, and export source metadata are no longer
 shown to students.
 
-Selections are held in browser memory. The Pages build processes them in a browser
-worker using the same Python logic as the optional WSGI app server, without
+Selections are held in browser memory. Pages renders the week from a compact slot
+index shared with the Python generator. Only spreadsheet/calendar exports load Python in a worker, without
 accounts, student identities or a database.
 Production storage and maintenance remain undecided. The raw 60-slot timetable is
 retained for matching and period counts; merged display blocks do not change it.
@@ -146,8 +148,8 @@ Required behavior derived from the confirmed requirements:
 - Include every scheduled occurrence matching a selected subject and level.
 - Exclude unselected alternatives from IBDP blocks.
 - Preserve the general timetable's days and period positions.
-- Clear the previous timetable, success feedback, and export availability when
-  selections change; regenerate only after the student clicks Generate again.
+- Refresh the subject-only timetable as selections change; clear success feedback,
+  TOK choices and export access until the final timetable is generated again.
 - Keep the preview and all exports consistent.
 
 Implemented prototype safeguards (school policy beyond the confirmed requirements
@@ -247,8 +249,8 @@ have generated-file validation but remain pending native application verificatio
 - **AC04:** In a block offering Mathematics AA HL and Mathematics AA SL, selecting
   HL displays only HL; selecting SL displays only SL.
 - **AC05:** Repeated lessons for a selected course all appear in their original slots.
-- **AC06:** Changing a selection invalidates the old preview and exports.
-  Clicking Generate again creates the updated timetable and export data.
+- **AC06:** Changing a selection immediately updates the draft, invalidates the
+  finalized timetable and disables exports. Generate restores homeroom and TOK.
 - **AC07:** Invalid or conflicting input produces an actionable message rather
   than a misleading, apparently complete timetable.
 - **AC08:** The exported image contains the complete, readable personalized timetable.
@@ -291,8 +293,8 @@ have generated-file validation but remain pending native application verificatio
 7. School timezone, term dates, holidays, and timetable changes during a term.
 8. Whether students need saved selections, accounts, or only a one-off generator.
 9. Required device support, interface language(s), and visual/export preferences.
-10. The hosting decision is GitHub Pages in the user's `Ee3nn/Compass7` repository.
-    Owner-side publication and ongoing schedule maintenance remain outstanding.
+10. Hosting is GitHub Pages in the user's `Ee3nn/Compass7` repository. Ongoing
+    schedule maintenance remains outstanding.
 
 ## 9. Current scope and implementation status
 
@@ -302,13 +304,16 @@ have generated-file validation but remain pending native application verificatio
   timetable, shared double-lesson grouping, and interactive two-period TOK confirmation.
 - Data support remains IB11.8 only. Other grades/classes are listed as unavailable.
 - The primary deployment is a static Pages build with relative assets, self-hosted
-  Pyodide loaded on first generation, and bundled IANA timezone data. GitHub Actions
+  Pyodide loaded only for spreadsheet/calendar export, and bundled IANA timezone data. GitHub Actions
   tests and builds `main`, uploading only the allowlisted site output. The original
   workbook stays local. A loopback server and optional WSGI package are retained.
-- At preparation time the target repo was empty, Pages was disabled and the active
-  GitHub account did not have push/admin access. No push or live URL is verified.
+- The initial release (`eb7b867`) deployed successfully at `https://ee3nn.github.io/Compass7/`.
+  The locally tested live-preview changes have not been pushed or deployed.
 - Pages validation: all 33 tests passed locally. A clean copy of the staged project
   also built successfully with 32 passes and only the private workbook comparison skipped.
+- Live-preview validation: 33 Python tests and two JavaScript tests passed. Browser
+  checks covered the empty grid, section changes, invalid HL counts, Generate, TOK
+  and all three export formats. No Python worker started before the first Excel export.
 - [README.md](README.md) documents startup, source rebuilding, tests, and limits.
 - Runtime dependencies are recorded in [requirements.txt](requirements.txt);
   Node.js is not required.
@@ -442,3 +447,4 @@ project instructions will require a later synchronization.
 | 2026-11-28 | Limited TOK to one class per day | The two weekly TOK classes must be on different days. Confirming a period disables alternatives that day; removing it restores eligible choices. Verified in the local browser; all 14 targeted TOK and export tests passed. |
 | 2026-11-28 | Prepared persistent public hosting | User approved sharing IB11.8 via a site under their own account. Added a managed WSGI entry point, deployment ZIP excluding the all-school workbook, and hosting instructions. Seven HTTP tests passed and the extracted ZIP was smoke-tested locally. No hosting account, upload, or public URL was created. |
 | 2026-11-28 | Prepared the first Git checkpoint and GitHub Pages build | Chose `Ee3nn/Compass7` and Pages rather than a separate Python host. Verified the example at `/Compass7/`, six merged lessons, same-day TOK rejection, a 1640 × 1510 PNG, XLSX bytes, and a 72-event calendar spanning a DST change. The repository excludes the all-school workbook. Public deployment awaits an account with write access. |
+| 2026-11-28 | Added a live subject-only grid and removed Python startup from Generate | Confirmed the grid stays empty until subjects are chosen; homeroom lessons and TOK appear on Generate. Browser checks verified blank, select, replace, clear, and example states. First example generation displayed in about 40 ms on local Pages testing, with no Python worker. Initial release is online; this update is local. |

@@ -55,7 +55,6 @@ button:not(:disabled):hover { filter: brightness(.94); }
 .generation-complete { animation: success-glow .8s ease-out; }
 .status { font-size: 12px; color: var(--muted); }
 .status.generated { color: var(--green); }
-.empty-state { padding: 65px 20px; text-align: center; font-size: 14px; color: var(--muted); }
 .tok-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin: 20px 0 14px; padding: 14px 16px; border-radius: 7px; background: #f8f4e9; }
 .tok-toolbar strong { font-size: 14px; color: #75551b; }
 .tok-toolbar p { margin: 4px 0 0; }

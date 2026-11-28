@@ -48,19 +48,18 @@ function invalidate() {
   revision += 1;
   busy = false;
   current = null;
-  $("result").hidden = true;
-  $("empty-state").hidden = false;
   $("generation-success").hidden = true;
   $("generation-success").textContent = "";
   $("preview-panel").classList.remove("generation-complete");
   $("preview-status").className = "status";
-  $("preview-status").textContent = "Choose your subjects first";
+  $("preview-status").textContent = "Live subject preview";
   $("export-message").textContent = "";
   $("tok-message").textContent = "";
   setError("selection-error", "");
   setError("tok-error", "");
-  const chosen = catalog.groups.flatMap((group) => group.courses.filter((c) => c.id === $(group.id).value));
-  const hl = chosen.filter((c) => c.level === "HL").length;
+  const draft = showDraft();
+  const chosen = draft.selections;
+  const hl = draft.hlCount;
   const valid = hl >= catalog.hlRange.min && hl <= catalog.hlRange.max;
   $("selection-count").textContent = `${chosen.length} of 6 selected`;
   $("level-count").textContent = `${hl} HL / ${chosen.length - hl} SL`;
@@ -69,7 +68,17 @@ function invalidate() {
     $("preview-status").textContent = valid ? "Ready to generate" : "Adjust HL subjects";
     if (!valid) setError("selection-error", `You selected ${hl} HL subjects. Choose 3 or 4 HL subjects, then generate again.`);
   }
+  if (draft.conflicts.length) $("preview-status").textContent = `${draft.conflicts.length} timetable clashes`;
   updateButtons();
+}
+
+function showDraft() {
+  $("result").hidden = true;
+  $("tok-controls").hidden = true;
+  $("draft-hint").hidden = false;
+  const draft = buildWeek(catalog, selectedIds(), [], true);
+  drawTable(draft);
+  return draft;
 }
 
 async function generate(tokSelections = [], updatingTok = false) {
@@ -86,9 +95,8 @@ async function generate(tokSelections = [], updatingTok = false) {
   setError("tok-error", "");
   $("export-message").textContent = "";
   if (!updatingTok) {
+    if (current) showDraft();
     current = null;
-    $("result").hidden = true;
-    $("empty-state").hidden = false;
   }
   updateButtons();
   $("preview-status").textContent = updatingTok ? "Updating TOK…" : "Generating…";
@@ -133,7 +141,8 @@ function toggleTok(id) {
 }
 
 function render(result, celebrate) {
-  $("empty-state").hidden = true;
+  $("draft-hint").hidden = true;
+  $("tok-controls").hidden = false;
   $("result").hidden = false;
   $("preview-status").textContent = result.conflicts.length ? `${result.conflicts.length} timetable clashes` :
     result.canExport ? "Ready to export" : "Choose two TOK periods";
@@ -153,6 +162,11 @@ function render(result, celebrate) {
     result.canExport ? "Two TOK periods confirmed. Your timetable is ready to export." :
       `Confirm ${2 - result.tokCount} more TOK ${result.tokCount === 1 ? "period" : "periods"} to unlock exports.`;
   $("warnings").replaceChildren(...result.warnings.map((w) => node("li", "", w)));
+  drawTable(result);
+  updateButtons();
+}
+
+function drawTable(result) {
   const table = $("timetable");
   table.replaceChildren(node("caption", "sr-only", "Grade 11 Class 8 weekly timetable"));
   const head = node("thead");
@@ -204,7 +218,6 @@ function render(result, celebrate) {
     body.append(tr);
   }
   table.append(head, body);
-  updateButtons();
 }
 
 function download(blob, filename) {
@@ -310,7 +323,8 @@ async function exportFile(format) {
   }
   const version = revision;
   const payload = { ...classContext, selections: current.selections.map((c) => c.id), tokSelections: current.tokSelections };
-  $("export-message").textContent = "Preparing download…";
+  $("export-message").textContent = window.pagesRequest && format !== "png" ?
+    "Preparing download… The first Excel or calendar export may take longer while the export tools load." : "Preparing download…";
   try {
     if (format === "ics") {
       if (!$("calendar-confirm").checked) throw new Error("Confirm the weekly schedule before exporting.");
@@ -359,7 +373,7 @@ async function start() {
       $("workspace").hidden = false;
       $("class-controls").hidden = false;
       setError("class-error", "");
-      updateButtons();
+      invalidate();
       $("g1").focus();
     });
     $("change-class").addEventListener("click", () => {

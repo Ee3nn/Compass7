@@ -96,9 +96,28 @@ class ValidationError(ValueError):
     pass
 
 
+def index_slot(source):
+    labels = [entry["label"] for entry in source["entries"]]
+    return {
+        **{key: source[key] for key in ("day", "period", "start", "end")},
+        "id": f"{source['day']}:{source['period']}",
+        "courses": [c["id"] for g in GROUPS for c in g["courses"] if set(c["aliases"]).intersection(labels)],
+        "national": " / ".join(label for label in labels if label in NATIONAL),
+        "possibleTok": "TOK" in labels,
+        "emptyLabel": "Lunch" if source["period"] == "Lunch" else "No selected lesson" if labels else "",
+    }
+
+
+WEEK = [index_slot(source) for source in DATA["slots"]]
+WEEK_NOTES = [
+    "National Physics / Chemistry / Biology are kept together as a compulsory block.",
+    "Unmatched elective slots are not confirmed free periods. Verify with school.",
+]
+
+
 def catalog():
     return {
-        "homeroom": DATA["homeroom"], "days": DATA["days"],
+        "homeroom": DATA["homeroom"], "days": DATA["days"], "week": WEEK, "notes": WEEK_NOTES,
         "source": DATA["source"], "sourceRows": DATA["rows"], "example": EXAMPLE,
         "hlRange": {"min": HL_MIN, "max": HL_MAX},
         "grades": [10, 11, 12], "classes": list(range(1, 11)),
@@ -138,13 +157,12 @@ def generate(selections, tok_selections=None, grade=11, homeroom=8):
     slots = []
     conflicts = []
     counts = {c["id"]: 0 for c in chosen}
-    for source in DATA["slots"]:
-        labels = {e["label"] for e in source["entries"]}
-        national = [e["label"] for e in source["entries"] if e["label"] in NATIONAL]
-        matched = [c for c in chosen if labels.intersection(c["aliases"])]
+    for source, period in zip(DATA["slots"], WEEK):
+        national = period["national"]
+        matched = [c for c in chosen if c["id"] in period["courses"]]
         for c in matched:
             counts[c["id"]] += 1
-        lessons = [{"label": " / ".join(national), "kind": "national"}] if national else []
+        lessons = [{"label": national, "kind": "national"}] if national else []
         lessons += [{"label": c["label"], "kind": "ib", "group": i + 1}
                     for i, c in enumerate(chosen) if c in matched]
         conflict = len(matched) > 1 or bool(national and matched)
@@ -152,11 +170,9 @@ def generate(selections, tok_selections=None, grade=11, homeroom=8):
             conflicts.append(f"{DATA['days'][source['day']]} {source['period']}")
         slots.append({
             **source, "lessons": lessons, "conflict": conflict,
-            "id": f"{source['day']}:{source['period']}",
-            "possibleTok": "TOK" in labels,
+            "id": period["id"], "possibleTok": period["possibleTok"],
             "tokConfirmed": False, "tokBlocked": bool(lessons),
-            "emptyLabel": "Lunch" if source["period"] == "Lunch" else
-                          "" if not labels else "No selected lesson",
+            "emptyLabel": period["emptyLabel"],
         })
     if tok_selections is None:
         tok_selections = []
@@ -179,10 +195,7 @@ def generate(selections, tok_selections=None, grade=11, homeroom=8):
         tok_days.add(slot["day"])
         slot["tokConfirmed"] = True
         slot["lessons"] = [{"label": "TOK", "kind": "tok"}]
-    warnings = [
-        "National Physics / Chemistry / Biology are kept together as a compulsory block.",
-        "Unmatched elective slots are not confirmed free periods. Verify with school.",
-    ]
+    warnings = WEEK_NOTES.copy()
     if len(tok_selections) != 2:
         warnings.insert(0, "Confirm exactly two TOK periods on different days before exporting.")
     if conflicts:

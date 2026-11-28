@@ -34,7 +34,7 @@ def build(output, tarball):
     with urlopen(f"https://raw.githubusercontent.com/pyodide/pyodide/{VERSION}/LICENSE", timeout=60) as license_file:
         (runtime / "LICENSE").write_bytes(license_file.read())
 
-    for name in ("app.js", "styles.css", "compass.png"):
+    for name in ("app.js", "week.js", "styles.css", "compass.png"):
         shutil.copyfile(ROOT / "web" / name, output / name)
     html = (ROOT / "web/index.html").read_text(encoding="utf-8")
     (output / "index.html").write_text(html.replace("<!-- pages-client -->", '<script src="./client.js" defer></script>'), encoding="utf-8")

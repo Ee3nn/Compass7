@@ -11,8 +11,9 @@ additional Compass7 wordmark.
 The target repository is [Ee3nn/Compass7](https://github.com/Ee3nn/Compass7).
 The Pages build runs generation and exports in the student's browser. Only static
 files are fetched; subject choices and TOK confirmations are not sent to GitHub.
-The first Generate downloads a self-hosted Python/WebAssembly runtime (roughly
-12 MB before HTTP compression). Later generations on the same page reuse it.
+Subject previews, Generate, TOK updates and PNG use the small course-to-period
+index already loaded with the class catalog. Only the first Excel or calendar
+export loads the self-hosted Python runtime (roughly 12 MB before HTTP compression).
 
 1. Sign in with an account that can write to the target repository. To publish
    the initial local commit, open the **existing** project folder in GitHub Desktop,
@@ -47,7 +48,7 @@ runtime; neither Node.js nor the original workbook is needed.
 This separate deployment uses a WSGI server instead of the Pages build.
 
 1. Run `python package_site.py` to create `Compass7-site.zip`.
-   It includes only the Python runtime code, four web
+   It includes only the Python runtime code, five web
    assets, and the extracted **IB11.8** schedule. Do **not** upload the project
    folder or the all-school `.xls` workbook. Confirm you have permission to publish
    the included schedule and logo.
@@ -98,14 +99,14 @@ Open **http://127.0.0.1:8000** in a browser. Keep the terminal running; press
 Ctrl+C to stop. If that port is in use, run `python app.py --port 8001` instead.
 This is a loopback-only test server, not a production or public school deployment.
 
-1. Select **Grade 11** and **Class 8**, then click **Continue**.
-2. Select one subject and level from each group, or use **Load example**
-   to load the six green-highlighted choices in the supplied image.
+1. Select **Grade 11** and **Class 8**, then click **Continue** to see a blank week.
+2. Select a subject and level to see its periods immediately. Replacing or clearing
+   a choice updates the grid. **Load example** previews the six highlighted choices.
 3. Choose **3 or 4 HL subjects** among your six subjects, then click **Generate
    timetable**. A green checkmark and brief highlight confirm successful,
    clash-free generation; otherwise a message asks you to revise your selections.
-   Changing a choice clears the old preview, success feedback, and exports until
-   you generate again. Loading the example also waits for Generate.
+   Generate adds compulsory homeroom lessons and TOK options. Editing a choice
+   returns to the subject-only preview and clears confirmations and export access.
 4. Click **Confirm TOK** on two marked periods on **different days**. Confirming
    one disables other TOK options on that day. Removing it makes that day's
    otherwise eligible options available again. Options overlapping lessons stay disabled.
@@ -175,6 +176,8 @@ the same unchanged selections retains them. Each page reload starts at class sel
 Run `python -m unittest discover -s tests -v` on any checkout. Only the original
 workbook comparison skips when the local-only `.xls` file is absent. If you have
 the original workbook locally, `python import_timetable.py` rebuilds the snapshot.
+With Node.js 20+ available, `node --test tests/week.test.cjs` also checks the live
+draft and compares the browser's finalized week with the Python export engine.
 The importer needs `xlrd`; the Pages build and Windows calendar support use `tzdata`.
 Ordinary generator use reads the checked-in JSON.
 

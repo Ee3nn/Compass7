@@ -8,6 +8,7 @@ from timetable import ValidationError, calendar, catalog, exportable, generate, 
 
 WEB = Path(__file__).resolve().parent / "web"
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
+          "/week.js": ("week.js", "text/javascript"),
           "/styles.css": ("styles.css", "text/css"), "/compass.png": ("compass.png", "image/png")}
 POST_ROUTES = {"/api/generate", "/api/export/png", "/api/export/xlsx", "/api/export/ics"}
 

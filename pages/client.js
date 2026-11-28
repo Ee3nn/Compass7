@@ -7,6 +7,14 @@ const pendingRequests = new Map();
 
 window.pagesRequest = async (path, payload) => {
   if (path === "/api/catalog") return fetch("./catalog.json");
+  if (path === "/api/generate" || path === "/api/export/png") {
+    if (!catalog.availableClasses.some(c => c.grade === payload.grade && c.class === payload.class)) {
+      throw new Error("Only Grade 11, Class 8 is available in this prototype.");
+    }
+    const result = buildWeek(catalog, payload.selections, payload.tokSelections);
+    if (path === "/api/export/png" && !result.canExport) throw new Error("Resolve clashes and confirm exactly two TOK periods before exporting.");
+    return Response.json(result);
+  }
   if (!timetableWorker) {
     timetableWorker = new Worker("./worker.js");
     timetableWorker.onmessage = ({ data }) => {
