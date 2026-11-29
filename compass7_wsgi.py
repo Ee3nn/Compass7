@@ -4,13 +4,14 @@ from http import HTTPStatus
 import json
 from pathlib import Path
 
-from timetable import ValidationError, calendar, catalog, exportable, generate, spreadsheet
+from timetable import ROOMS, ValidationError, calendar, catalog, class_directory, exportable, generate, spreadsheet
 
 WEB = Path(__file__).resolve().parent / "web"
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/week.js": ("week.js", "text/javascript"),
           "/styles.css": ("styles.css", "text/css"), "/compass.png": ("compass.png", "image/png")}
 POST_ROUTES = {"/api/generate", "/api/export/png", "/api/export/xlsx", "/api/export/ics"}
+CATALOG_ROUTES = {f"/api/catalog/11/{room}": room for room in ROOMS}
 
 
 def application(environ, start_response):
@@ -34,6 +35,10 @@ def application(environ, start_response):
     path = environ["PATH_INFO"]
     method = environ["REQUEST_METHOD"]
     if method == "GET":
+        if path == "/api/classes":
+            return reply(200, class_directory())
+        if path in CATALOG_ROUTES:
+            return reply(200, catalog(CATALOG_ROUTES[path]))
         if path == "/api/catalog":
             return reply(200, catalog())
         if path in STATIC:
@@ -61,7 +66,7 @@ def application(environ, start_response):
         if path == "/api/export/xlsx":
             return send(200, spreadsheet(result, payload.get("colors")),
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        "Compass7-IB11-8.xlsx")
-        return send(200, calendar(result, payload.get("calendar")), "text/calendar", "Compass7-IB11-8.ics")
+                        f"Compass7-IB11-{result['class']}.xlsx")
+        return send(200, calendar(result, payload.get("calendar")), "text/calendar", f"Compass7-IB11-{result['class']}.ics")
     except ValueError as error:
         return reply(400, {"error": str(error)})

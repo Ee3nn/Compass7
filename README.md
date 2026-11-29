@@ -1,8 +1,9 @@
-# Compass7: IB11.8 timetable prototype
+# Compass7: Grade 11 IB timetable generator
 
-A browser timetable generator for **Grade 11, Class 8**, using the supplied first-semester
+A browser timetable generator for **Grade 11 IB Classes 1–10**, using the supplied first-semester
 workbook and the six course columns in the subject-group image. The entry screen
-lists Grades 10–12 and Classes 1–10; only Grade 11, Class 8 is currently available.
+lists Grades 10–12; Grade 11 is enabled. Choose your homeroom to load its actual
+subject sections, national lessons and TOK options. AL and OSSD are not included.
 The logo uses only the user-supplied compass image and a 7 beside it, with no
 additional Compass7 wordmark.
 
@@ -54,7 +55,7 @@ This separate deployment uses a WSGI server instead of the Pages build.
 
 1. Run `python package_site.py` to create `Compass7-site.zip`.
    It includes only the Python runtime code, five web
-   assets, and the extracted **IB11.8** schedule. Do **not** upload the project
+   assets, and the ten extracted **IB11** schedules. Do **not** upload the project
    folder or the all-school `.xls` workbook. Confirm you have permission to publish
    the included schedule and logo.
 2. Sign in to your [PythonAnywhere account](https://www.pythonanywhere.com/).
@@ -104,7 +105,7 @@ Open **http://127.0.0.1:8000** in a browser. Keep the terminal running; press
 Ctrl+C to stop. If that port is in use, run `python app.py --port 8001` instead.
 This is a loopback-only test server, not a production or public school deployment.
 
-1. Select **Grade 11** and **Class 8**, then click **Continue** to see compulsory
+1. Select **Grade 11** and **your class (1–10)**, then click **Continue** to see compulsory
    homeroom lessons and all possible TOK periods immediately.
 2. Select a subject and level to see its periods immediately. Replacing or clearing
    a choice updates the grid. **Load example** previews the six highlighted choices.
@@ -133,8 +134,9 @@ class clears TOK. Each reload starts at class selection. Only color preferences 
 
 ## Source handling and known limits
 
-- [data/ib11-8.json](data/ib11-8.json) is a reproducible extraction from workbook
-  rows **266–283**, with original labels, row/column references, and a source hash.
+- Each [class snapshot](data/) contains 60 slots from its own workbook section.
+  The ten IB homerooms occupy rows **140–319**. Original labels, row/column references,
+  and a source hash are retained.
   The original workbook is unchanged and is not served by the application.
   Source entries, row references, aliases, and metadata are not displayed in the
   student timetable or exports; internal provenance is retained for validation.
@@ -142,7 +144,7 @@ class clears TOK. Each reload starts at class selection. Only color preferences 
   **3 HL + 3 SL** or **4 HL + 2 SL**. The server enforces the same rule for
   generation and exports.
 - Source aliases are explicit in [timetable.py](timetable.py): for example,
-  BUS maps to BM, MATH AA HL to MAA H2, and CS HL2 to CS HL.
+  BUS maps to BM, MATH AA HL to the homeroom's MAA H1 or H2, and CS HL2 to CS HL.
   Repeated labels across source rows are deduplicated within each period.
   Combined HS lessons count for both levels; HL-only extensions count only for HL.
 - Math AA SL source sections **S1** and **S2** are separate choices, not combined.
@@ -160,7 +162,9 @@ class clears TOK. Each reload starts at class selection. Only color preferences 
   PNG uses tall cells, Excel uses merged cells, and calendar exports use one event
   from the first period's start to the second period's end (including the short
   inter-period break). Counts still measure original periods. TOK never merges.
-- Group 6 **ECO SL2** and **GEO SL2** have no matching IB11.8 workbook entries.
+- Availability is checked per homeroom. For example, Math AI HL is unavailable
+  for IB11.9 and IB11.10; Math AA SL S2 is absent in IB11.2, .3, .5, .9 and .10.
+  Group 6 **ECO SL2** and **GEO SL2** have no matching Grade 11 IB workbook entries.
   They are disabled pending the additional timetable information the user will
   supply. Do not infer their periods from HL entries.
 - Empty workbook periods are confirmed empty classes and are left blank in the

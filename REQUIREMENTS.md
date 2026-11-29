@@ -1,8 +1,8 @@
 # Compass7: Student Timetable Generator
 
-Last updated: 2026-11-28
-Project stage: Grade 11, Class 8 with live preview is deployed and verified on
-GitHub Pages. School confirmation and native export checks remain pending.
+Last updated: 2026-11-29
+Project stage: All ten Grade 11 IB homerooms are implemented and verified locally,
+including the Pages build. The grade-wide update has not been published.
 
 ## 1. Purpose
 
@@ -27,7 +27,7 @@ allocate teachers, rooms, or lesson times or generate a new school-wide schedule
 | R08 | Support exporting the timetable for use in Apple Calendar. |
 | R09 | Support exporting the timetable as an Excel spreadsheet. |
 | R10 | Allow only one subject from each of the six groups shown in the supplied image. |
-| R11 | Limit this test implementation to Grade 11, Class 8 (IB11.8), using the supplied school workbook. |
+| R11 | Support Grade 11 IB Classes 1–10 using each class's own workbook section. Exclude AL and OSSD. |
 | R12 | Show national Physics/Chemistry/Biology together as a compulsory block, as confirmed for this prototype. |
 | R13 | Show all potential TOK periods and assign attendance only after the student explicitly confirms a period. |
 | R14 | Require at least 3 and at most 4 HL subjects among the six selected subjects (3 HL + 3 SL or 4 HL + 2 SL). |
@@ -35,12 +35,12 @@ allocate teachers, rooms, or lesson times or generate a new school-wide schedule
 | R16 | Remove visible source entries and provenance details from the student interface and exported timetables; retain the underlying data internally. |
 | R17 | Periods previously labelled "No source entry" are confirmed empty classes and must be left blank. |
 | R18 | Name the tool Compass7, but display only the supplied compass image and adjacent 7 in the logo, without an extra Compass7 wordmark. |
-| R19 | On opening, ask for a grade (10–12) and class (1–10). Only Grade 11, Class 8 is available for now. |
+| R19 | On opening, ask for grade (10–12) and class (1–10). Enable all ten IB classes in Grade 11 only. |
 | R20 | Simplify the interface and combine matching double lessons into one larger timetable block. |
 | R21 | Let students confirm and remove TOK periods; require exactly two confirmed TOK classes per week before any export. |
 | R22 | Keep TOK as individual periods, never double blocks. Show overlapping potential TOK options but prevent confirmation until their lesson clash is resolved. |
 | R23 | In final exports, every day-cell without a scheduled lesson must be blank, including unmatched electives, unconfirmed TOK, and lunch cells. Retain the day, period, and time headings. |
-| R24 | Save project progress in the user's `Ee3nn/Compass7` repository and host the tool on GitHub Pages itself. Publish only the approved IB11.8 schedule, not the all-school workbook. |
+| R24 | Save project progress in `Ee3nn/Compass7` and host on GitHub Pages. The user approved all ten Grade 11 IB schedules for the public build; exclude other programs, grades and the all-school workbook. |
 | R25 | Always show national lessons and all potential TOK periods on the live timetable. Add, replace or remove subject periods immediately. This supersedes the earlier blank subject-only draft. |
 | R26 | Assign distinct default class colors, allow per-class customization in the preview, PNG and Excel, and remember colors in the same browser. |
 | R27 | Flag simultaneous assigned lessons with a warning icon and red edges. If a new subject clashes with a confirmed TOK, keep both visible and block export until the student resolves it. |
@@ -88,10 +88,10 @@ section assignment still needs school confirmation. S1 can clash with Language A
 
 ## 3. Proposed user flow
 
-The broader multi-homeroom flow remains a proposal. The implemented test flow is:
+The implemented multi-homeroom flow is:
 
 1. Select grade and class on the entry screen, then Continue. All requested
-   options are listed, but only Grade 11 and Class 8 are enabled. The server
+   options are listed, but only Grade 11 IB Classes 1–10 are enabled. The server
    also rejects unsupported grade/class combinations.
 2. Start with national lessons and all potential TOK periods. Select one subject
    per group, or load the example; selected subjects appear immediately.
@@ -125,8 +125,8 @@ The implementation will need to represent:
 - A shared double-lesson representation used by the preview and all exports.
 - Teacher and room information only if available and requested.
 
-The prototype uses [data/ib11-8.json](data/ib11-8.json), reproducibly extracted by
-[import_timetable.py](import_timetable.py). It stores 60 weekly slots, original
+The prototype uses ten [homeroom snapshots](data/) reproducibly extracted by
+[import_timetable.py](import_timetable.py). Each stores 60 weekly slots, original
 labels, source rows/columns, and the original workbook's SHA-256 hash.
 Subject aliases are explicit in [timetable.py](timetable.py).
 The original workbook is unchanged and is not publicly served.
@@ -263,7 +263,7 @@ have generated-file validation but remain pending native application verificatio
   previously "No source entry" slots are blank, without removing any lessons,
   lunch labels, or interactive potential TOK choices.
 - **AC14:** A new page presents grade/class selection, lists all requested values,
-  and only permits Grade 11, Class 8. Unsupported combinations fail server validation.
+  and permits all ten Grade 11 IB homerooms. Unsupported combinations fail server validation.
 - **AC15:** The Compass7 name and supplied compass-plus-7 brand mark appear in the UI;
   the PNG also includes the brand mark.
 - **AC16:** Matching double lessons share one block across HTML, PNG, XLSX, and ICS,
@@ -298,7 +298,10 @@ have generated-file validation but remain pending native application verificatio
   generator, six-group validation, internal source validation, and PNG/XLSX/ICS generation.
 - Added Compass7 branding, a class-first entry screen, a simpler full-width
   timetable, shared double-lesson grouping, and interactive two-period TOK confirmation.
-- Data support remains IB11.8 only. Other grades/classes are listed as unavailable.
+- Each Grade 11 IB homeroom has its own source-backed catalog and six-group availability.
+  Selecting a different class clears subject/TOK choices and loads that class's colors.
+  Exports identify the selected homeroom in the file name, PNG heading, worksheet,
+  calendar name and event identity. No other grades or programs are included.
 - The primary deployment is a static Pages build with relative assets, self-hosted
   Pyodide loaded only for spreadsheet/calendar export, and bundled IANA timezone data. GitHub Actions
   tests and builds `main`, uploading only the allowlisted site output. The original
@@ -447,3 +450,5 @@ project instructions will require a later synchronization.
 | 2026-11-28 | Added a live subject-only grid and removed Python startup from Generate | Confirmed the grid stays empty until subjects are chosen; homeroom lessons and TOK appear on Generate. Browser checks verified blank, select, replace, clear, and example states. First example generation displayed in about 40 ms on local Pages testing, with no Python worker. Initial release is online; this update is local. |
 | 2026-11-28 | Investigated blank preview and disabled generation | Public release `30cee90` shows four LL SL periods and generates the highlighted example. The user confirmed the preview works in a fresh Chrome window. Added cache-versioned preview script/catalog URLs and an actionable startup error for outdated files; these safeguards have not been deployed. |
 | 2026-11-28 | Replaced Generate with a live, color-coded timetable | National lessons and TOK options appear from the start. Edits preserve confirmed TOK, show both assigned classes and red warning edges on overlap, and gate export automatically. Preview, PNG and Excel support per-class colors saved in the browser. Locally passed 34 Python and 3 JS tests and checked the workflow in a Pages-build browser. This redesign has not been published. |
+| 2026-11-28 | Clarified color picker location | In **Your week**, expand **Customize class colors** and click the swatch next to the class. Select an IB subject first to show its swatch. No behavior changes. |
+| 2026-11-29 | Expanded Compass7 to all ten Grade 11 IB homerooms | User approved IB11.1–IB11.10 for the public build and excluded AL/OSSD. All 600 slots matched workbook rows 140–319. Verified per-room availability, TOK, class switching, and export identity. All 35 Python and 3 JS tests passed; the Pages browser reached export readiness in every class. Both hosting packages exclude the all-school workbook. Not deployed. |

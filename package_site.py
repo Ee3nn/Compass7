@@ -1,10 +1,11 @@
-"""Build a hosting archive containing only the IB11.8 web app."""
+"""Build a hosting archive containing only the Grade 11 IB web app."""
 
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
+from timetable import DATA_FILES
 
 ROOT = Path(__file__).resolve().parent
-FILES = ("compass7_wsgi.py", "timetable.py", "data/ib11-8.json",
+FILES = ("compass7_wsgi.py", "timetable.py", *DATA_FILES,
          "web/index.html", "web/app.js", "web/week.js", "web/styles.css", "web/compass.png")
 
 if __name__ == "__main__":

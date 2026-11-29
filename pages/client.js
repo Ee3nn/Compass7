@@ -4,20 +4,22 @@
 let timetableWorker;
 let nextRequest = 0;
 const pendingRequests = new Map();
-const catalogUrl = document.currentScript.dataset.catalog || "./catalog.json";
+const classesUrl = new URL(document.currentScript.dataset.classes, document.baseURI);
 
 window.pagesRequest = async (path, payload) => {
-  if (path === "/api/catalog") return fetch(catalogUrl, { cache: "no-cache" });
+  if (path === "/api/classes") return fetch(classesUrl, { cache: "no-cache" });
+  const room = /^\/api\/catalog\/11\/([1-9]|10)$/.exec(path);
+  if (room) return fetch(`./catalog-11-${room[1]}.json${classesUrl.search}`, { cache: "no-cache" });
   if (path === "/api/generate" || path === "/api/export/png") {
-    if (!catalog.availableClasses.some(c => c.grade === payload.grade && c.class === payload.class)) {
-      throw new Error("Only Grade 11, Class 8 is available in this prototype.");
+    if (catalog?.grade !== payload.grade || catalog?.class !== payload.class) {
+      throw new Error("Select the matching Grade 11 homeroom first.");
     }
     const result = buildWeek(catalog, payload.selections, payload.tokSelections);
     if (path === "/api/export/png" && !result.canExport) throw new Error("Resolve clashes and confirm exactly two TOK periods before exporting.");
     return Response.json(result);
   }
   if (!timetableWorker) {
-    timetableWorker = new Worker("./worker.js" + new URL(catalogUrl, document.baseURI).search);
+    timetableWorker = new Worker("./worker.js" + classesUrl.search);
     timetableWorker.onmessage = ({ data }) => {
       const request = pendingRequests.get(data.id);
       if (!request) return;

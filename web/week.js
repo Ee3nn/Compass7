@@ -42,6 +42,7 @@ function buildWeek(catalog, ids, tokSelections = [], editing = false) {
   if (tokSelections.length !== 2) warnings.unshift("Confirm exactly two TOK periods on different days before exporting.");
   if (conflicts.length) warnings.unshift(`Clashing selections: ${conflicts.join(", ")}. Resolve these before exporting.`);
   return {
+    grade: catalog.grade, class: catalog.class, homeroom: catalog.homeroom,
     days, selections, hlCount, slots, conflicts, warnings, blocks: weekBlocks(slots, days.length, tokDays),
     ibPeriods: slots.reduce((n, s) => n + s.lessons.filter(l => l.kind === "ib").length, 0),
     nationalPeriods: slots.filter(s => s.lessons.some(l => l.kind === "national")).length,

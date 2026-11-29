@@ -1,4 +1,4 @@
-"""Rebuild the checked-in IB11.8 data from the supplied XLS workbook."""
+"""Extract only the ten Grade 11 IB homerooms from the local XLS workbook."""
 
 import hashlib
 import json
@@ -8,13 +8,15 @@ import xlrd
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "2026FirstSemesterTimeTable.xls"
-OUTPUT = ROOT / "data" / "ib11-8.json"
 
 
-def extract(path=SOURCE):
+def extract(path=SOURCE, homeroom=8):
+    if type(homeroom) is not int or homeroom not in range(1, 11):
+        raise ValueError("Expected an IB Grade 11 homeroom from 1 to 10.")
     book = xlrd.open_workbook(path, formatting_info=True)
     sheet = book.sheet_by_index(0)
-    start = next(r for r in range(sheet.nrows) if sheet.cell_value(r, 0) == "IB11.8")
+    name = f"IB11.{homeroom}"
+    start = next(r for r in range(sheet.nrows) if sheet.cell_value(r, 0) == name)
     end = next(r for r in range(start + 1, sheet.nrows) if sheet.cell_value(r, 0))
     slots = []
     for column in range(1, 61):
@@ -44,7 +46,7 @@ def extract(path=SOURCE):
             "entries": [{"label": label, "rows": rows} for label, rows in labels.items()],
         })
     return {
-        "homeroom": "IB11.8",
+        "homeroom": name,
         "source": path.name,
         "sourceSha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "sheet": sheet.name,
@@ -55,7 +57,9 @@ def extract(path=SOURCE):
 
 
 if __name__ == "__main__":
-    data = extract()
-    OUTPUT.parent.mkdir(exist_ok=True)
-    OUTPUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Extracted {len(data['slots'])} slots for {data['homeroom']} to {OUTPUT}")
+    for number in range(1, 11):
+        data = extract(homeroom=number)
+        output = ROOT / "data" / f"ib11-{number}.json"
+        output.parent.mkdir(exist_ok=True)
+        output.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"Extracted {len(data['slots'])} slots for {data['homeroom']} to {output}")

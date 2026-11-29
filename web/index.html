@@ -15,7 +15,7 @@
     <a class="brand" href="./" aria-label="Compass7 home">
       <span class="brand-mark"><img id="brand-compass" src="./compass.png" alt=""><b>7</b></span>
     </a>
-    <div id="class-controls" hidden><span>Grade 11 · Class 8</span><button id="change-class" class="text-button">Change class</button></div>
+    <div id="class-controls" hidden><span id="current-class"></span><button id="change-class" class="text-button">Change class</button></div>
   </header>
   <main>
     <p id="startup-error" class="error" role="alert" hidden></p>
@@ -28,7 +28,7 @@
           <label for="grade">Grade<select id="grade" required disabled><option value="">Select grade</option></select></label>
           <label for="homeroom">Class<select id="homeroom" required disabled><option value="">Select class</option></select></label>
         </div>
-        <p class="small muted">Only Grade 11, Class 8 is available in this test version. Other classes are coming later.</p>
+        <p class="small muted">All ten Grade 11 IB homerooms are available. Choose your own class to load its timetable.</p>
         <button id="continue" class="primary" type="submit" disabled>Continue</button>
         <p id="class-error" class="error" role="alert" hidden></p>
       </form>
@@ -64,7 +64,7 @@
           </div>
         </div>
         <div class="table-scroll" tabindex="0" role="region" aria-label="Weekly timetable; scroll horizontally on smaller screens">
-          <table id="timetable"><caption class="sr-only">Grade 11 Class 8 weekly timetable</caption></table>
+          <table id="timetable"><caption class="sr-only">Weekly timetable</caption></table>
         </div>
         <div id="result">
           <div class="week-summary"><span><strong id="ib-count"></strong> IB periods</span><span><strong id="national-count"></strong> homeroom periods</span><span id="hl-sl"></span><span>Double lessons are joined.</span></div>
@@ -93,7 +93,7 @@
           <p id="export-message" class="small" role="status"></p>
         </div>
       </section>
-      <footer>Compass7 · Grade 11, Class 8 · No student account required</footer>
+      <footer>Compass7 · Grade 11 IB · No student account required</footer>
     </div>
   </main>
 </body>

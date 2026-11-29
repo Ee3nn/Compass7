@@ -3,11 +3,12 @@
 const $ = (id) => document.getElementById(id);
 const exportButtons = ["png", "xlsx", "ics"];
 let catalog;
+let directory;
 let classContext = null;
 let current = null;
 let revision = 0;
 let customColors = {};
-const colorStorage = "compass7.ib11-8.class-colors";
+const colorStorage = () => `compass7.ib${catalog.grade}-${catalog.class}.class-colors`;
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -88,7 +89,7 @@ function paint(element, label) {
 
 function storeColors() {
   try {
-    localStorage.setItem(colorStorage, JSON.stringify(customColors));
+    localStorage.setItem(colorStorage(), JSON.stringify(customColors));
     $("color-note").textContent = "Saved in this browser. Colors also apply to PNG and Excel.";
   } catch {
     $("color-note").textContent = "Colors apply for this visit; your browser could not save them.";
@@ -117,7 +118,7 @@ function renderColors(result) {
 
 function drawTable(result) {
   const table = $("timetable");
-  table.replaceChildren(node("caption", "sr-only", "Grade 11 Class 8 weekly timetable"));
+  table.replaceChildren(node("caption", "sr-only", `Grade ${result.grade} Class ${result.class} weekly timetable`));
   const head = node("thead");
   const header = node("tr");
   ["Period", ...result.days].forEach((label) => {
@@ -215,7 +216,7 @@ async function imageBlob(result) {
   ctx.fillStyle = "#233b36";
   ctx.font = "bold 30px 'Segoe UI', sans-serif";
   ctx.fillText("7", 98, 60);
-  ctx.fillText("Grade 11 · Class 8", 138, 60);
+  ctx.fillText(`Grade ${result.grade} · Class ${result.class}`, 138, 60);
   ctx.font = "19px 'Segoe UI', sans-serif";
   ctx.fillText("Two TOK periods confirmed by student. Provisional timetable — verify with school.", 40, 106);
   const subjectLines = textLines(ctx, result.selections.map((c) => c.label).join(" / "), 1540);
@@ -296,7 +297,7 @@ async function exportFile(format) {
     const response = await request(`/api/export/${format}`, payload);
     const blob = format === "png" ? await imageBlob(await response.json()) : await response.blob();
     if (version !== revision) throw new Error("Selections changed. Export the updated timetable instead.");
-    download(blob, `Compass7-IB11-8.${format}`);
+    download(blob, `Compass7-IB${payload.grade}-${payload.class}.${format}`);
     $("export-message").textContent = `${format.toUpperCase()} download prepared.`;
   } catch (error) {
     $("export-message").textContent = `Export failed: ${error.message}`;
@@ -304,25 +305,18 @@ async function exportFile(format) {
 }
 
 function classAvailable() {
-  return catalog.availableClasses.some((c) => c.grade === Number($("grade").value) && c.class === Number($("homeroom").value));
+  return directory.availableClasses.some((c) => c.grade === Number($("grade").value) && c.class === Number($("homeroom").value));
 }
 
 async function start() {
   try {
-    catalog = await (await request("/api/catalog")).json();
-    if (typeof buildWeek !== "function" || !Array.isArray(catalog?.week) || !catalog.week.length || !Array.isArray(catalog.notes) || !catalog.colors?.TOK) {
+    directory = await (await request("/api/classes")).json();
+    if (typeof buildWeek !== "function" || !Array.isArray(directory.availableClasses)) {
       throw new Error("Missing or outdated timetable files. Hard refresh this page (Ctrl+Shift+R on Windows)");
     }
-    try {
-      const saved = JSON.parse(localStorage.getItem(colorStorage) || "{}");
-      customColors = Object.fromEntries(Object.entries(saved).filter(([k, v]) =>
-        Object.hasOwn(catalog.colors, k) && typeof v === "string" && /^#[\da-f]{6}$/i.test(v)));
-    } catch {
-      $("color-note").textContent = "Saved colors could not be loaded. Default colors are in use.";
-    }
-    for (const [id, values, field] of [["grade", catalog.grades, "grade"], ["homeroom", catalog.classes, "class"]]) {
+    for (const [id, values, field] of [["grade", directory.grades, "grade"], ["homeroom", directory.classes, "class"]]) {
       for (const value of values) {
-        const available = catalog.availableClasses.some((c) => c[field] === value);
+        const available = directory.availableClasses.some((c) => c[field] === value);
         const option = node("option", "", `${value}${available ? "" : " — unavailable"}`);
         option.value = value;
         option.disabled = !available;
@@ -331,18 +325,38 @@ async function start() {
       $(id).disabled = false;
       $(id).addEventListener("change", () => { $("continue").disabled = !classAvailable(); });
     }
-    $("class-form").addEventListener("submit", (event) => {
+    $("class-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!classAvailable()) {
-        setError("class-error", "Only Grade 11, Class 8 is available.");
+        setError("class-error", "Choose a Grade 11 IB homeroom from 1 to 10.");
         return;
       }
-      classContext = { grade: Number($("grade").value), class: Number($("homeroom").value) };
+      const context = { grade: Number($("grade").value), class: Number($("homeroom").value) };
+      $("continue").disabled = $("grade").disabled = $("homeroom").disabled = true;
+      $("continue").textContent = "Loading…";
+      setError("class-error", "");
+      try {
+        const next = await (await request(`/api/catalog/${context.grade}/${context.class}`)).json();
+        if (next.grade !== context.grade || next.class !== context.class || next.week?.length !== 60 || !next.colors?.TOK) {
+          throw new Error("Missing or mismatched timetable data. Refresh and retry.");
+        }
+        catalog = next;
+        classContext = context;
+        prepareSubjects();
+        refreshWeek([]);
+      } catch (error) {
+        classContext = current = catalog = null;
+        setError("class-error", `Could not load IB${context.grade}.${context.class}: ${error.message}`);
+        return;
+      } finally {
+        $("continue").disabled = $("grade").disabled = $("homeroom").disabled = false;
+        $("continue").textContent = "Continue";
+      }
+      $("current-class").textContent = `Grade ${context.grade} · Class ${context.class}`;
       $("class-screen").hidden = true;
       $("workspace").hidden = false;
       $("class-controls").hidden = false;
       setError("class-error", "");
-      refreshWeek([]);
       $("g1").focus();
     });
     $("change-class").addEventListener("click", () => {
@@ -357,7 +371,17 @@ async function start() {
       $("class-screen").hidden = false;
       $("grade").focus();
     });
-    $("course-groups").replaceChildren(...catalog.groups.map((group, index) => {
+    function prepareSubjects() {
+      customColors = {};
+      $("color-note").textContent = "Saved in this browser. Colors also apply to PNG and Excel.";
+      try {
+        const saved = JSON.parse(localStorage.getItem(colorStorage()) || "{}");
+        customColors = Object.fromEntries(Object.entries(saved).filter(([k, v]) =>
+          Object.hasOwn(catalog.colors, k) && typeof v === "string" && /^#[\da-f]{6}$/i.test(v)));
+      } catch {
+        $("color-note").textContent = "Saved colors could not be loaded. Default colors are in use.";
+      }
+      $("course-groups").replaceChildren(...catalog.groups.map((group, index) => {
       const wrapper = node("div", "course-group");
       const label = node("label");
       label.htmlFor = group.id;
@@ -378,7 +402,8 @@ async function start() {
       select.addEventListener("change", () => refreshWeek());
       wrapper.append(label, select);
       return wrapper;
-    }));
+      }));
+    }
     $("example").disabled = false;
     $("example").addEventListener("click", () => {
       catalog.groups.forEach((group, i) => { $(group.id).value = catalog.example[i]; });

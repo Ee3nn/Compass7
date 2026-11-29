@@ -12,7 +12,7 @@ import tarfile
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from timetable import catalog
+from timetable import DATA_FILES, ROOMS, catalog, class_directory
 
 ROOT = Path(__file__).resolve().parent
 VERSION = "0.28.3"
@@ -38,21 +38,26 @@ def build(output, tarball):
         shutil.copyfile(ROOT / "web" / name, output / name)
     for name in ("client.js", "worker.js"):
         shutil.copyfile(ROOT / "pages" / name, output / name)
-    (output / "catalog.json").write_text(json.dumps(catalog(), ensure_ascii=False), encoding="utf-8")
+    (output / "classes.json").write_text(json.dumps(class_directory()), encoding="utf-8")
+    catalogs = []
+    for room in ROOMS:
+        filename = f"catalog-11-{room}.json"
+        (output / filename).write_text(json.dumps(catalog(room), ensure_ascii=False), encoding="utf-8")
+        catalogs.append(filename)
     # Keep the preview scripts and their data on the same browser cache revision.
     scripts = ("app.js", "week.js", "client.js")
     digest = hashlib.sha256()
-    for name in (*scripts, "catalog.json", "styles.css", "worker.js"):
+    for name in (*scripts, "classes.json", *catalogs, "styles.css", "worker.js"):
         digest.update(hashlib.sha256((output / name).read_bytes()).digest())
     revision = digest.hexdigest()[:16]
     html = (ROOT / "web/index.html").read_text(encoding="utf-8")
-    html = html.replace("<!-- pages-client -->", f'<script src="./client.js" data-catalog="./catalog.json?v={revision}" defer></script>')
+    html = html.replace("<!-- pages-client -->", f'<script src="./client.js" data-classes="./classes.json?v={revision}" defer></script>')
     for name in scripts:
         html = html.replace(f'src="./{name}"', f'src="./{name}?v={revision}"')
     html = html.replace('href="./styles.css"', f'href="./styles.css?v={revision}"')
     (output / "index.html").write_text(html, encoding="utf-8")
     with ZipFile(output / "engine.zip", "w", ZIP_DEFLATED) as bundle:
-        for name in ("timetable.py", "compass7_wsgi.py", "data/ib11-8.json"):
+        for name in ("timetable.py", "compass7_wsgi.py", *DATA_FILES):
             bundle.write(ROOT / name, name)
         bundle.write(ROOT / "pages/pages_bridge.py", "pages_bridge.py")
         tz = distribution("tzdata")

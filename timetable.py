@@ -11,7 +11,10 @@ from xml.sax.saxutils import escape
 from zipfile import ZIP_DEFLATED, ZipFile
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-DATA = json.loads((Path(__file__).parent / "data" / "ib11-8.json").read_text(encoding="utf-8"))
+ROOMS = range(1, 11)
+DATA_FILES = tuple(f"data/ib11-{room}.json" for room in ROOMS)
+ROOM_DATA = {room: json.loads((Path(__file__).parent / filename).read_text(encoding="utf-8"))
+             for room, filename in zip(ROOMS, DATA_FILES)}
 NATIONAL = {"地理", "物理", "化学", "生物", "语文", "历史", "思想政治", "体育与健康", "Class meeting"}
 HL_MIN = 3
 HL_MAX = 4
@@ -23,10 +26,10 @@ def course(key, label, subject, level, *aliases):
 
 GROUPS = [
     {"id": "g1", "name": "Language A", "courses": [
-        course("ll-h", "LL HL", "ll", "HL", "L&L H2"),
-        course("ll-s", "LL SL", "ll", "SL", "L&L S2"),
-        course("lit-h", "LIT HL", "lit", "HL", "Lit H2"),
-        course("lit-s", "LIT SL", "lit", "SL", "Lit S2"),
+        course("ll-h", "LL HL", "ll", "HL", "L&L H1", "L&L H2"),
+        course("ll-s", "LL SL", "ll", "SL", "L&L S1", "L&L S2"),
+        course("lit-h", "LIT HL", "lit", "HL", "Lit H1", "Lit H2"),
+        course("lit-s", "LIT SL", "lit", "SL", "Lit S1", "Lit S2"),
     ]},
     {"id": "g2", "name": "English", "courses": [
         course("eb-h", "EB HL", "eb", "HL", "EB H"),
@@ -58,7 +61,7 @@ GROUPS = [
         course("va-s1", "VA SL1 (G4-1)", "va", "SL", "VA S1(G4)"),
     ]},
     {"id": "g5", "name": "Mathematics", "courses": [
-        course("maa-h", "MATH AA HL", "math", "HL", "MAA H2"),
+        course("maa-h", "MATH AA HL", "math", "HL", "MAA H1", "MAA H2"),
         course("maa-s2", "MATH AA SL · section S2", "math", "SL", "MAA S2"),
         course("maa-s1", "MATH AA SL · section S1", "math", "SL", "MAA S1"),
         course("mai-h", "MATH AI HL", "math", "HL", "MAI H1"),
@@ -87,10 +90,16 @@ GROUPS = [
     ]},
 ]
 EXAMPLE = ["ll-s", "eb-h", "ess-s3", "phy-s1", "maa-h", "cs-h2"]
-SOURCE_LABELS = {e["label"] for slot in DATA["slots"] for e in slot["entries"]}
+ROOM_LABELS = {room: {e["label"] for slot in data["slots"] for e in slot["entries"]}
+               for room, data in ROOM_DATA.items()}
 KNOWN_LABELS = NATIONAL | {"TOK"} | {a for g in GROUPS for c in g["courses"] for a in c["aliases"]}
-if SOURCE_LABELS - KNOWN_LABELS:
-    raise ValueError(f"Unmapped source entries: {SOURCE_LABELS - KNOWN_LABELS}")
+for room, labels in ROOM_LABELS.items():
+    if labels - KNOWN_LABELS:
+        raise ValueError(f"Unmapped IB11.{room} entries: {labels - KNOWN_LABELS}")
+    # H1/H2 (and S1/S2 for Language A) are homeroom-specific, not simultaneous sections.
+    for c in [*GROUPS[0]["courses"], GROUPS[4]["courses"][0]]:
+        if len(labels.intersection(c["aliases"])) > 1:
+            raise ValueError(f"Ambiguous {c['label']} sections in IB11.{room}")
 
 
 class ValidationError(ValueError):
@@ -109,7 +118,7 @@ def index_slot(source):
     }
 
 
-WEEK = [index_slot(source) for source in DATA["slots"]]
+WEEKS = {room: [index_slot(s) for s in data["slots"]] for room, data in ROOM_DATA.items()}
 
 
 def class_colors():
@@ -119,7 +128,7 @@ def class_colors():
             hue = (group_index * 60 + (i * 7) % 39) / 360
             rgb = hls_to_rgb(hue, .84 - (i % 3) * .045, .66)
             colors[c["label"]] = "#" + "".join(f"{round(channel * 255):02x}" for channel in rgb)
-    national = sorted({slot["national"] for slot in WEEK if slot["national"]})
+    national = sorted({slot["national"] for week in WEEKS.values() for slot in week if slot["national"]})
     for i, label in enumerate(national):
         rgb = hls_to_rgb((.58 + i * .382) % 1, .84, .34)
         colors[label] = "#" + "".join(f"{round(channel * 255):02x}" for channel in rgb)
@@ -133,16 +142,22 @@ WEEK_NOTES = [
 ]
 
 
-def catalog():
+def class_directory():
+    return {"grades": [10, 11, 12], "classes": list(ROOMS),
+            "availableClasses": [{"grade": 11, "class": room} for room in ROOMS]}
+
+
+def catalog(homeroom=8):
+    data = ROOM_DATA[homeroom]
     return {
-        "homeroom": DATA["homeroom"], "days": DATA["days"], "week": WEEK, "notes": WEEK_NOTES,
-        "source": DATA["source"], "sourceRows": DATA["rows"], "example": EXAMPLE, "colors": CLASS_COLORS,
+        **class_directory(),
+        "grade": 11, "class": homeroom, "homeroom": data["homeroom"], "days": data["days"],
+        "week": WEEKS[homeroom], "notes": WEEK_NOTES, "source": data["source"],
+        "sourceRows": data["rows"], "example": EXAMPLE, "colors": CLASS_COLORS,
         "hlRange": {"min": HL_MIN, "max": HL_MAX},
-        "grades": [10, 11, 12], "classes": list(range(1, 11)),
-        "availableClasses": [{"grade": 11, "class": 8}],
         "groups": [
             {**group, "courses": [
-                {**c, "available": bool(SOURCE_LABELS.intersection(c["aliases"]))}
+                {**c, "available": bool(ROOM_LABELS[homeroom].intersection(c["aliases"]))}
                 for c in group["courses"]
             ]} for group in GROUPS
         ],
@@ -150,8 +165,9 @@ def catalog():
 
 
 def generate(selections, tok_selections=None, grade=11, homeroom=8):
-    if type(grade) is not int or type(homeroom) is not int or (grade, homeroom) != (11, 8):
-        raise ValidationError("Only Grade 11, Class 8 is available in this prototype.")
+    if type(grade) is not int or type(homeroom) is not int or grade != 11 or homeroom not in ROOMS:
+        raise ValidationError("Choose a Grade 11 IB homeroom from 1 to 10.")
+    data = ROOM_DATA[homeroom]
     if not isinstance(selections, list) or len(selections) != 6:
         raise ValidationError("Select exactly one course from each of the six groups.")
     chosen = []
@@ -159,8 +175,8 @@ def generate(selections, tok_selections=None, grade=11, homeroom=8):
         match = next((c for c in group["courses"] if c["id"] == key), None)
         if match is None:
             raise ValidationError(f"Choose an available course in Group {len(chosen) + 1}.")
-        if not SOURCE_LABELS.intersection(match["aliases"]):
-            raise ValidationError(f"{match['label']} has no IB11.8 source entries. Awaiting school data.")
+        if not ROOM_LABELS[homeroom].intersection(match["aliases"]):
+            raise ValidationError(f"{match['label']} is unavailable for {data['homeroom']}.")
         chosen.append(match)
     # Six subjects means selecting the same subject in two blocks is not sufficient.
     subjects = [c["subject"] for c in chosen]
@@ -175,7 +191,7 @@ def generate(selections, tok_selections=None, grade=11, homeroom=8):
     slots = []
     conflicts = []
     counts = {c["id"]: 0 for c in chosen}
-    for source, period in zip(DATA["slots"], WEEK):
+    for source, period in zip(data["slots"], WEEKS[homeroom]):
         national = period["national"]
         matched = [c for c in chosen if c["id"] in period["courses"]]
         for c in matched:
@@ -185,7 +201,7 @@ def generate(selections, tok_selections=None, grade=11, homeroom=8):
                     for i, c in enumerate(chosen) if c in matched]
         conflict = len(matched) > 1 or bool(national and matched)
         if conflict:
-            conflicts.append(f"{DATA['days'][source['day']]} {source['period']}")
+            conflicts.append(f"{data['days'][source['day']]} {source['period']}")
         slots.append({
             **source, "lessons": lessons, "conflict": conflict,
             "id": period["id"], "possibleTok": period["possibleTok"],
@@ -207,9 +223,9 @@ def generate(selections, tok_selections=None, grade=11, homeroom=8):
         if slot is None or not slot["possibleTok"]:
             raise ValidationError("Choose TOK only from the marked potential periods.")
         if slot["tokBlocked"]:
-            raise ValidationError(f"TOK clashes with a lesson on {DATA['days'][slot['day']]} {slot['period']}.")
+            raise ValidationError(f"TOK clashes with a lesson on {data['days'][slot['day']]} {slot['period']}.")
         if slot["day"] in tok_days:
-            raise ValidationError(f"TOK is already scheduled on {DATA['days'][slot['day']]}. Choose a different day.")
+            raise ValidationError(f"TOK is already scheduled on {data['days'][slot['day']]}. Choose a different day.")
         tok_days.add(slot["day"])
         slot["tokConfirmed"] = True
         slot["lessons"] = [{"label": "TOK", "kind": "tok"}]
@@ -219,8 +235,8 @@ def generate(selections, tok_selections=None, grade=11, homeroom=8):
     if conflicts:
         warnings.insert(0, "Clashing selections: " + ", ".join(conflicts) + ". Resolve these before exporting.")
     return {
-        "homeroom": DATA["homeroom"], "grade": grade, "class": homeroom,
-        "days": DATA["days"], "selections": chosen,
+        "homeroom": data["homeroom"], "grade": grade, "class": homeroom,
+        "days": data["days"], "selections": chosen,
         "slots": slots, "counts": counts, "warnings": warnings, "conflicts": conflicts,
         "blocks": lesson_blocks(slots, tok_days),
         "tokSelections": [slot["id"] for slot in slots if slot["tokConfirmed"]],
@@ -290,10 +306,10 @@ def spreadsheet(result, colors=None):
     fills = {}
     cell_styles = {}
     rows = [
-        ["Compass7 / IB11.8 - PROVISIONAL timetable"],
+        [f"Compass7 / {result['homeroom']} - PROVISIONAL timetable"],
         ["Two TOK periods confirmed by student; verify the timetable with school."],
         ["Courses", *[c["label"] for c in result["selections"]]],
-        ["Period", "Time", *DATA["days"]],
+        ["Period", "Time", *result["days"]],
     ]
     for index in range(12):
         slot = result["slots"][index]
@@ -341,7 +357,7 @@ def spreadsheet(result, colors=None):
         "_rels/.rels": '''<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
 </Relationships>''',
-        "xl/workbook.xml": f'''<workbook xmlns="{ns}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="IB11.8" sheetId="1" r:id="rId1"/></sheets></workbook>''',
+        "xl/workbook.xml": f'''<workbook xmlns="{ns}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="{result['homeroom']}" sheetId="1" r:id="rId1"/></sheets></workbook>''',
         "xl/_rels/workbook.xml.rels": '''<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
 <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
 <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
@@ -387,8 +403,9 @@ def calendar(result, settings):
     def timestamp(day, clock):
         return datetime.combine(day, time.fromisoformat(clock), zone).astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Compass7//IB11.8 Prototype//EN",
-             "CALSCALE:GREGORIAN", "X-WR-CALNAME:Compass7 IB11.8 - provisional"]
+    room = result["homeroom"]
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Compass7//Timetable//EN",
+             "CALSCALE:GREGORIAN", f"X-WR-CALNAME:Compass7 {room} - provisional"]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     day = first
     events = 0
@@ -398,11 +415,11 @@ def calendar(result, settings):
                 if slot["day"] != day.weekday() or not slot["lessons"]:
                     continue
                 title = " / ".join(l["label"] for l in slot["lessons"])
-                uid = uuid5(NAMESPACE_URL, f"IB11.8/{day}/{slot['period']}/{zone_name}/{title}")
+                uid = uuid5(NAMESPACE_URL, f"{room}/{day}/{slot['period']}/{zone_name}/{title}")
                 lines += ["BEGIN:VEVENT", f"UID:{uid}@compass.local", f"DTSTAMP:{stamp}",
                           f"DTSTART:{timestamp(day, slot['start'])}", f"DTEND:{timestamp(day, slot['end'])}",
                           "SUMMARY:" + text(title),
-                          "DESCRIPTION:" + text("Compass7 PROVISIONAL IB11.8. Two TOK periods confirmed by student. "
+                          "DESCRIPTION:" + text(f"Compass7 PROVISIONAL {room}. Two TOK periods confirmed by student. "
                                                 "Confirm with school."),
                           "END:VEVENT"]
                 events += 1

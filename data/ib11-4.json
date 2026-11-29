@@ -1,0 +1,2245 @@
+{
+  "homeroom": "IB11.4",
+  "source": "2026FirstSemesterTimeTable.xls",
+  "sourceSha256": "bf51e011f9d62a5719e468af9f444a4292907ff44dc904e86b4539af9b3c4b10",
+  "sheet": "2026学年第一学期行政班课总表",
+  "rows": [
+    194,
+    211
+  ],
+  "days": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday"
+  ],
+  "slots": [
+    {
+      "day": 0,
+      "period": "Meeting",
+      "start": "07:40",
+      "end": "07:50",
+      "sourceTime": "7:40-7:50",
+      "column": 2,
+      "entries": []
+    },
+    {
+      "day": 0,
+      "period": "P1",
+      "start": "08:00",
+      "end": "08:40",
+      "sourceTime": "8:00-8:40",
+      "column": 3,
+      "entries": [
+        {
+          "label": "BM H1",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "Geo H1",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Phi H1",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy H1",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Eco H1",
+          "rows": [
+            201,
+            202
+          ]
+        },
+        {
+          "label": "TOK",
+          "rows": [
+            204,
+            205
+          ]
+        },
+        {
+          "label": "ESS HL1(G3)",
+          "rows": [
+            206
+          ]
+        },
+        {
+          "label": "ESS S1(G3)",
+          "rows": [
+            207
+          ]
+        }
+      ]
+    },
+    {
+      "day": 0,
+      "period": "P2",
+      "start": "08:45",
+      "end": "09:25",
+      "sourceTime": "8:45-9:25",
+      "column": 4,
+      "entries": [
+        {
+          "label": "体育与健康",
+          "rows": [
+            194
+          ]
+        }
+      ]
+    },
+    {
+      "day": 0,
+      "period": "P3",
+      "start": "09:35",
+      "end": "10:15",
+      "sourceTime": "9:35-10:15",
+      "column": 5,
+      "entries": [
+        {
+          "label": "物理",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "化学",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "生物",
+          "rows": [
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "day": 0,
+      "period": "P4",
+      "start": "10:20",
+      "end": "11:00",
+      "sourceTime": "10:20-11:00",
+      "column": 6,
+      "entries": [
+        {
+          "label": "MAA H2",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "MAA S2",
+          "rows": [
+            197
+          ]
+        }
+      ]
+    },
+    {
+      "day": 0,
+      "period": "P5",
+      "start": "11:05",
+      "end": "11:55",
+      "sourceTime": "11:05-11:55",
+      "column": 7,
+      "entries": [
+        {
+          "label": "L&L H2",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "Lit H2",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "TOK",
+          "rows": [
+            198,
+            200
+          ]
+        },
+        {
+          "label": "MAI H1",
+          "rows": [
+            202
+          ]
+        }
+      ]
+    },
+    {
+      "day": 0,
+      "period": "Lunch",
+      "start": "12:00",
+      "end": "12:40",
+      "sourceTime": "12:00-12:40",
+      "column": 8,
+      "entries": []
+    },
+    {
+      "day": 0,
+      "period": "P6",
+      "start": "12:45",
+      "end": "13:25",
+      "sourceTime": "12:45-1:25",
+      "column": 9,
+      "entries": [
+        {
+          "label": "Phy H1",
+          "rows": [
+            194,
+            195,
+            196
+          ]
+        },
+        {
+          "label": "Phy S1",
+          "rows": [
+            197,
+            198
+          ]
+        },
+        {
+          "label": "Chem H1",
+          "rows": [
+            199,
+            200
+          ]
+        },
+        {
+          "label": "Chem S1",
+          "rows": [
+            201,
+            202
+          ]
+        },
+        {
+          "label": "Bio H1",
+          "rows": [
+            203
+          ]
+        },
+        {
+          "label": "Bio S1",
+          "rows": [
+            204,
+            205
+          ]
+        },
+        {
+          "label": "ESS S1(G4)",
+          "rows": [
+            207
+          ]
+        },
+        {
+          "label": "VA S1(G4)",
+          "rows": [
+            208
+          ]
+        }
+      ]
+    },
+    {
+      "day": 0,
+      "period": "P7",
+      "start": "13:30",
+      "end": "14:10",
+      "sourceTime": "1:30-2:10",
+      "column": 10,
+      "entries": [
+        {
+          "label": "Phy H1",
+          "rows": [
+            194,
+            195,
+            196
+          ]
+        },
+        {
+          "label": "Chem H1",
+          "rows": [
+            198,
+            199
+          ]
+        },
+        {
+          "label": "Bio H1",
+          "rows": [
+            201
+          ]
+        },
+        {
+          "label": "TOK",
+          "rows": [
+            203,
+            204
+          ]
+        }
+      ]
+    },
+    {
+      "day": 0,
+      "period": "P8",
+      "start": "14:15",
+      "end": "14:55",
+      "sourceTime": "2:15-2:55",
+      "column": 11,
+      "entries": [
+        {
+          "label": "思想政治",
+          "rows": [
+            194
+          ]
+        }
+      ]
+    },
+    {
+      "day": 0,
+      "period": "P9",
+      "start": "15:00",
+      "end": "15:40",
+      "sourceTime": "3:00-3:40",
+      "column": 12,
+      "entries": [
+        {
+          "label": "EA Lit H",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "EB H",
+          "rows": [
+            195,
+            196,
+            197,
+            198,
+            199
+          ]
+        },
+        {
+          "label": "EB S",
+          "rows": [
+            200,
+            201,
+            202,
+            203,
+            204,
+            205,
+            206
+          ]
+        }
+      ]
+    },
+    {
+      "day": 0,
+      "period": "P10",
+      "start": "15:45",
+      "end": "16:25",
+      "sourceTime": "3:45-4:25",
+      "column": 13,
+      "entries": [
+        {
+          "label": "EA Lit H",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "EB H",
+          "rows": [
+            195,
+            196,
+            197,
+            198,
+            199
+          ]
+        },
+        {
+          "label": "EB S",
+          "rows": [
+            200,
+            201,
+            202,
+            203,
+            204,
+            205,
+            206
+          ]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "period": "Meeting",
+      "start": "07:40",
+      "end": "07:50",
+      "sourceTime": "7:40-7:50",
+      "column": 14,
+      "entries": []
+    },
+    {
+      "day": 1,
+      "period": "P1",
+      "start": "08:00",
+      "end": "08:40",
+      "sourceTime": "8:00-8:40",
+      "column": 15,
+      "entries": [
+        {
+          "label": "Phy H1",
+          "rows": [
+            194,
+            195,
+            196
+          ]
+        },
+        {
+          "label": "Chem H1",
+          "rows": [
+            198,
+            199
+          ]
+        },
+        {
+          "label": "Bio H1",
+          "rows": [
+            201
+          ]
+        },
+        {
+          "label": "TOK",
+          "rows": [
+            203,
+            204
+          ]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "period": "P2",
+      "start": "08:45",
+      "end": "09:25",
+      "sourceTime": "8:45-9:25",
+      "column": 16,
+      "entries": [
+        {
+          "label": "VA H2",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "Mus HS",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "BM H2",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Geo H2",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "His HS2",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy HS2",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Eco H2",
+          "rows": [
+            200,
+            201
+          ]
+        },
+        {
+          "label": "Phy H2",
+          "rows": [
+            202
+          ]
+        },
+        {
+          "label": "Phy S2",
+          "rows": [
+            203
+          ]
+        },
+        {
+          "label": "Chem H2",
+          "rows": [
+            204
+          ]
+        },
+        {
+          "label": "Chem S2",
+          "rows": [
+            205
+          ]
+        },
+        {
+          "label": "Bio H2",
+          "rows": [
+            206
+          ]
+        },
+        {
+          "label": "Bio S2",
+          "rows": [
+            207
+          ]
+        },
+        {
+          "label": "CS HL",
+          "rows": [
+            209
+          ]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "period": "P3",
+      "start": "09:35",
+      "end": "10:15",
+      "sourceTime": "9:35-10:15",
+      "column": 17,
+      "entries": [
+        {
+          "label": "VA H2",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "Mus HS",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "BM H2",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Geo H2",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "His HS2",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy HS2",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Eco H2",
+          "rows": [
+            200,
+            201
+          ]
+        },
+        {
+          "label": "Phy H2",
+          "rows": [
+            202
+          ]
+        },
+        {
+          "label": "Phy S2",
+          "rows": [
+            203
+          ]
+        },
+        {
+          "label": "Chem H2",
+          "rows": [
+            204
+          ]
+        },
+        {
+          "label": "Chem S2",
+          "rows": [
+            205
+          ]
+        },
+        {
+          "label": "Bio H2",
+          "rows": [
+            206
+          ]
+        },
+        {
+          "label": "Bio S2",
+          "rows": [
+            207
+          ]
+        },
+        {
+          "label": "CS HL",
+          "rows": [
+            209
+          ]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "period": "P4",
+      "start": "10:20",
+      "end": "11:00",
+      "sourceTime": "10:20-11:00",
+      "column": 18,
+      "entries": [
+        {
+          "label": "L&L S2",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "MAA S1",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "L&L H2",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "Lit H2",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Lit S2",
+          "rows": [
+            200
+          ]
+        },
+        {
+          "label": "MAI S1",
+          "rows": [
+            202
+          ]
+        },
+        {
+          "label": "MAI H1",
+          "rows": [
+            203
+          ]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "period": "P5",
+      "start": "11:05",
+      "end": "11:55",
+      "sourceTime": "11:05-11:55",
+      "column": 19,
+      "entries": [
+        {
+          "label": "历史",
+          "rows": [
+            194
+          ]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "period": "Lunch",
+      "start": "12:00",
+      "end": "12:40",
+      "sourceTime": "12:00-12:40",
+      "column": 20,
+      "entries": []
+    },
+    {
+      "day": 1,
+      "period": "P6",
+      "start": "12:45",
+      "end": "13:25",
+      "sourceTime": "12:45-1:25",
+      "column": 21,
+      "entries": [
+        {
+          "label": "物理",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "化学",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "生物",
+          "rows": [
+            196
+          ]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "period": "P7",
+      "start": "13:30",
+      "end": "14:10",
+      "sourceTime": "1:30-2:10",
+      "column": 22,
+      "entries": [
+        {
+          "label": "MAA H2",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "TOK",
+          "rows": [
+            197,
+            198
+          ]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "period": "P8",
+      "start": "14:15",
+      "end": "14:55",
+      "sourceTime": "2:15-2:55",
+      "column": 23,
+      "entries": [
+        {
+          "label": "BM H1",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "BM S1",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "Geo H1",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Geo S1",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "Phi HS1",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy H1",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Psy S1",
+          "rows": [
+            200
+          ]
+        },
+        {
+          "label": "Eco H1",
+          "rows": [
+            201,
+            202
+          ]
+        },
+        {
+          "label": "Eco S1",
+          "rows": [
+            203,
+            204
+          ]
+        },
+        {
+          "label": "ESS HL1(G3)",
+          "rows": [
+            206
+          ]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "period": "P9",
+      "start": "15:00",
+      "end": "15:40",
+      "sourceTime": "3:00-3:40",
+      "column": 24,
+      "entries": [
+        {
+          "label": "BM H1",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "BM S1",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "Geo H1",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Geo S1",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "Phi HS1",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy H1",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Psy S1",
+          "rows": [
+            200
+          ]
+        },
+        {
+          "label": "Eco H1",
+          "rows": [
+            201,
+            202
+          ]
+        },
+        {
+          "label": "Eco S1",
+          "rows": [
+            203,
+            204
+          ]
+        },
+        {
+          "label": "ESS HL1(G3)",
+          "rows": [
+            206
+          ]
+        }
+      ]
+    },
+    {
+      "day": 1,
+      "period": "P10",
+      "start": "15:45",
+      "end": "16:25",
+      "sourceTime": "3:45-4:25",
+      "column": 25,
+      "entries": [
+        {
+          "label": "EA Lit H",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "EB H",
+          "rows": [
+            195,
+            196,
+            197,
+            198,
+            199
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "period": "Meeting",
+      "start": "07:40",
+      "end": "07:50",
+      "sourceTime": "7:40-7:50",
+      "column": 26,
+      "entries": []
+    },
+    {
+      "day": 2,
+      "period": "P1",
+      "start": "08:00",
+      "end": "08:40",
+      "sourceTime": "8:00-8:40",
+      "column": 27,
+      "entries": [
+        {
+          "label": "地理",
+          "rows": [
+            194
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "period": "P2",
+      "start": "08:45",
+      "end": "09:25",
+      "sourceTime": "8:45-9:25",
+      "column": 28,
+      "entries": [
+        {
+          "label": "L&L S2",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "MAA S1",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "L&L H2",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "Lit H2",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Lit S2",
+          "rows": [
+            200
+          ]
+        },
+        {
+          "label": "MAI S1",
+          "rows": [
+            202
+          ]
+        },
+        {
+          "label": "MAI H1",
+          "rows": [
+            203
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "period": "P3",
+      "start": "09:35",
+      "end": "10:15",
+      "sourceTime": "9:35-10:15",
+      "column": 29,
+      "entries": [
+        {
+          "label": "体育与健康",
+          "rows": [
+            194
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "period": "P4",
+      "start": "10:20",
+      "end": "11:00",
+      "sourceTime": "10:20-11:00",
+      "column": 30,
+      "entries": [
+        {
+          "label": "VA H2",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "Mus HS",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "BM H2",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Geo H2",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "His HS2",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy HS2",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Eco H2",
+          "rows": [
+            200,
+            201
+          ]
+        },
+        {
+          "label": "Phy H2",
+          "rows": [
+            202
+          ]
+        },
+        {
+          "label": "Phy S2",
+          "rows": [
+            203
+          ]
+        },
+        {
+          "label": "Chem H2",
+          "rows": [
+            204
+          ]
+        },
+        {
+          "label": "Chem S2",
+          "rows": [
+            205
+          ]
+        },
+        {
+          "label": "Bio H2",
+          "rows": [
+            206
+          ]
+        },
+        {
+          "label": "Bio S2",
+          "rows": [
+            207
+          ]
+        },
+        {
+          "label": "CS HL",
+          "rows": [
+            209
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "period": "P5",
+      "start": "11:05",
+      "end": "11:55",
+      "sourceTime": "11:05-11:55",
+      "column": 31,
+      "entries": [
+        {
+          "label": "EA Lit H",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "EB H",
+          "rows": [
+            195,
+            196,
+            197,
+            198,
+            199
+          ]
+        },
+        {
+          "label": "EB S",
+          "rows": [
+            200,
+            201,
+            202,
+            203,
+            204,
+            205,
+            206
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "period": "Lunch",
+      "start": "12:00",
+      "end": "12:40",
+      "sourceTime": "12:00-12:40",
+      "column": 32,
+      "entries": []
+    },
+    {
+      "day": 2,
+      "period": "P6",
+      "start": "12:45",
+      "end": "13:25",
+      "sourceTime": "12:45-1:25",
+      "column": 33,
+      "entries": [
+        {
+          "label": "BM H1",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "Geo H1",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Phi H1",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy H1",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Eco H1",
+          "rows": [
+            201,
+            202
+          ]
+        },
+        {
+          "label": "TOK",
+          "rows": [
+            204,
+            205
+          ]
+        },
+        {
+          "label": "ESS HL1(G3)",
+          "rows": [
+            206
+          ]
+        },
+        {
+          "label": "ESS S1(G3)",
+          "rows": [
+            207
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "period": "P7",
+      "start": "13:30",
+      "end": "14:10",
+      "sourceTime": "1:30-2:10",
+      "column": 34,
+      "entries": [
+        {
+          "label": "思想政治",
+          "rows": [
+            194
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "period": "P8",
+      "start": "14:15",
+      "end": "14:55",
+      "sourceTime": "2:15-2:55",
+      "column": 35,
+      "entries": [
+        {
+          "label": "MAA H2",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "TOK",
+          "rows": [
+            197,
+            198
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "period": "P9",
+      "start": "15:00",
+      "end": "15:40",
+      "sourceTime": "3:00-3:40",
+      "column": 36,
+      "entries": [
+        {
+          "label": "Phy H1",
+          "rows": [
+            194,
+            195,
+            196
+          ]
+        },
+        {
+          "label": "Phy S1",
+          "rows": [
+            197,
+            198
+          ]
+        },
+        {
+          "label": "Chem H1",
+          "rows": [
+            199,
+            200
+          ]
+        },
+        {
+          "label": "Chem S1",
+          "rows": [
+            201,
+            202
+          ]
+        },
+        {
+          "label": "Bio H1",
+          "rows": [
+            203
+          ]
+        },
+        {
+          "label": "Bio S1",
+          "rows": [
+            204,
+            205
+          ]
+        },
+        {
+          "label": "ESS S1(G4)",
+          "rows": [
+            207
+          ]
+        },
+        {
+          "label": "VA S1(G4)",
+          "rows": [
+            208
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "period": "P10",
+      "start": "15:45",
+      "end": "16:25",
+      "sourceTime": "3:45-4:25",
+      "column": 37,
+      "entries": [
+        {
+          "label": "Phy H1",
+          "rows": [
+            194,
+            195,
+            196
+          ]
+        },
+        {
+          "label": "Phy S1",
+          "rows": [
+            197,
+            198
+          ]
+        },
+        {
+          "label": "Chem H1",
+          "rows": [
+            199,
+            200
+          ]
+        },
+        {
+          "label": "Chem S1",
+          "rows": [
+            201,
+            202
+          ]
+        },
+        {
+          "label": "Bio H1",
+          "rows": [
+            203
+          ]
+        },
+        {
+          "label": "Bio S1",
+          "rows": [
+            204,
+            205
+          ]
+        },
+        {
+          "label": "ESS S1(G4)",
+          "rows": [
+            207
+          ]
+        },
+        {
+          "label": "VA S1(G4)",
+          "rows": [
+            208
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "period": "Meeting",
+      "start": "07:40",
+      "end": "07:50",
+      "sourceTime": "7:40-7:50",
+      "column": 38,
+      "entries": []
+    },
+    {
+      "day": 3,
+      "period": "P1",
+      "start": "08:00",
+      "end": "08:40",
+      "sourceTime": "8:00-8:40",
+      "column": 39,
+      "entries": [
+        {
+          "label": "VA H2",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "Mus H2",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "BM H2",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Geo H2",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "His H2",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy H2",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Eco H2",
+          "rows": [
+            200,
+            201
+          ]
+        },
+        {
+          "label": "Phy H2",
+          "rows": [
+            202
+          ]
+        },
+        {
+          "label": "Chem H2",
+          "rows": [
+            204
+          ]
+        },
+        {
+          "label": "Bio H2",
+          "rows": [
+            206
+          ]
+        },
+        {
+          "label": "TOK",
+          "rows": [
+            207,
+            210
+          ]
+        },
+        {
+          "label": "CS HL",
+          "rows": [
+            209
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "period": "P2",
+      "start": "08:45",
+      "end": "09:25",
+      "sourceTime": "8:45-9:25",
+      "column": 40,
+      "entries": [
+        {
+          "label": "VA H2",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "Mus H2",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "BM H2",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Geo H2",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "His H2",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy H2",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Eco H2",
+          "rows": [
+            200,
+            201
+          ]
+        },
+        {
+          "label": "Phy H2",
+          "rows": [
+            202
+          ]
+        },
+        {
+          "label": "Chem H2",
+          "rows": [
+            204
+          ]
+        },
+        {
+          "label": "Bio H2",
+          "rows": [
+            206
+          ]
+        },
+        {
+          "label": "TOK",
+          "rows": [
+            207,
+            210
+          ]
+        },
+        {
+          "label": "CS HL",
+          "rows": [
+            209
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "period": "P3",
+      "start": "09:35",
+      "end": "10:15",
+      "sourceTime": "9:35-10:15",
+      "column": 41,
+      "entries": [
+        {
+          "label": "EA Lit H",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "EB H",
+          "rows": [
+            195,
+            196,
+            197,
+            198,
+            199
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "period": "P4",
+      "start": "10:20",
+      "end": "11:00",
+      "sourceTime": "10:20-11:00",
+      "column": 42,
+      "entries": [
+        {
+          "label": "MAA H2",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "MAA S2",
+          "rows": [
+            197
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "period": "P5",
+      "start": "11:05",
+      "end": "11:55",
+      "sourceTime": "11:05-11:55",
+      "column": 43,
+      "entries": [
+        {
+          "label": "MAA H2",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "MAA S2",
+          "rows": [
+            197
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "period": "Lunch",
+      "start": "12:00",
+      "end": "12:40",
+      "sourceTime": "12:00-12:40",
+      "column": 44,
+      "entries": []
+    },
+    {
+      "day": 3,
+      "period": "P6",
+      "start": "12:45",
+      "end": "13:25",
+      "sourceTime": "12:45-1:25",
+      "column": 45,
+      "entries": [
+        {
+          "label": "Phy H1",
+          "rows": [
+            194,
+            195,
+            196
+          ]
+        },
+        {
+          "label": "Phy S1",
+          "rows": [
+            197,
+            198
+          ]
+        },
+        {
+          "label": "Chem H1",
+          "rows": [
+            199,
+            200
+          ]
+        },
+        {
+          "label": "Chem S1",
+          "rows": [
+            201,
+            202
+          ]
+        },
+        {
+          "label": "Bio H1",
+          "rows": [
+            203
+          ]
+        },
+        {
+          "label": "Bio S1",
+          "rows": [
+            204,
+            205
+          ]
+        },
+        {
+          "label": "ESS S1(G4)",
+          "rows": [
+            207
+          ]
+        },
+        {
+          "label": "VA S1(G4)",
+          "rows": [
+            208
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "period": "P7",
+      "start": "13:30",
+      "end": "14:10",
+      "sourceTime": "1:30-2:10",
+      "column": 46,
+      "entries": [
+        {
+          "label": "BM H1",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "BM S1",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "Geo H1",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Geo S1",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "Phi HS1",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy H1",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Psy S1",
+          "rows": [
+            200
+          ]
+        },
+        {
+          "label": "Eco H1",
+          "rows": [
+            201,
+            202
+          ]
+        },
+        {
+          "label": "Eco S1",
+          "rows": [
+            203,
+            204
+          ]
+        },
+        {
+          "label": "ESS HL1(G3)",
+          "rows": [
+            206
+          ]
+        },
+        {
+          "label": "ESS S1(G3)",
+          "rows": [
+            207
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "period": "P8",
+      "start": "14:15",
+      "end": "14:55",
+      "sourceTime": "2:15-2:55",
+      "column": 47,
+      "entries": [
+        {
+          "label": "语文",
+          "rows": [
+            194
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "period": "P9",
+      "start": "15:00",
+      "end": "15:40",
+      "sourceTime": "3:00-3:40",
+      "column": 48,
+      "entries": [
+        {
+          "label": "L&L H2",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "Lit H2",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "TOK",
+          "rows": [
+            198,
+            200
+          ]
+        },
+        {
+          "label": "MAI H1",
+          "rows": [
+            202
+          ]
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "period": "P10",
+      "start": "15:45",
+      "end": "16:25",
+      "sourceTime": "3:45-4:25",
+      "column": 49,
+      "entries": []
+    },
+    {
+      "day": 4,
+      "period": "Meeting",
+      "start": "07:40",
+      "end": "07:50",
+      "sourceTime": "7:40-7:50",
+      "column": 50,
+      "entries": []
+    },
+    {
+      "day": 4,
+      "period": "P1",
+      "start": "08:00",
+      "end": "08:40",
+      "sourceTime": "8:00-8:40",
+      "column": 51,
+      "entries": [
+        {
+          "label": "BM H1",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "BM S1",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "Geo H1",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Geo S1",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "Phi HS1",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy H1",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Psy S1",
+          "rows": [
+            200
+          ]
+        },
+        {
+          "label": "Eco H1",
+          "rows": [
+            201,
+            202
+          ]
+        },
+        {
+          "label": "Eco S1",
+          "rows": [
+            203,
+            204
+          ]
+        },
+        {
+          "label": "ESS HL1(G3)",
+          "rows": [
+            206
+          ]
+        },
+        {
+          "label": "ESS S1(G3)",
+          "rows": [
+            207
+          ]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "period": "P2",
+      "start": "08:45",
+      "end": "09:25",
+      "sourceTime": "8:45-9:25",
+      "column": 52,
+      "entries": [
+        {
+          "label": "MAA H2",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "MAA S2",
+          "rows": [
+            197
+          ]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "period": "P3",
+      "start": "09:35",
+      "end": "10:15",
+      "sourceTime": "9:35-10:15",
+      "column": 53,
+      "entries": [
+        {
+          "label": "EA Lit H",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "EB H",
+          "rows": [
+            195,
+            196,
+            197,
+            198,
+            199
+          ]
+        },
+        {
+          "label": "EB S",
+          "rows": [
+            200,
+            201,
+            202,
+            203,
+            204,
+            205,
+            206
+          ]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "period": "P4",
+      "start": "10:20",
+      "end": "11:00",
+      "sourceTime": "10:20-11:00",
+      "column": 54,
+      "entries": [
+        {
+          "label": "L&L S2",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "MAA S1",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "L&L H2",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "Lit H2",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Lit S2",
+          "rows": [
+            200
+          ]
+        },
+        {
+          "label": "MAI S1",
+          "rows": [
+            202
+          ]
+        },
+        {
+          "label": "MAI H1",
+          "rows": [
+            203
+          ]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "period": "P5",
+      "start": "11:05",
+      "end": "11:55",
+      "sourceTime": "11:05-11:55",
+      "column": 55,
+      "entries": [
+        {
+          "label": "L&L S2",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "MAA S1",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "L&L H2",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "Lit H2",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Lit S2",
+          "rows": [
+            200
+          ]
+        },
+        {
+          "label": "MAI S1",
+          "rows": [
+            202
+          ]
+        },
+        {
+          "label": "MAI H1",
+          "rows": [
+            203
+          ]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "period": "Lunch",
+      "start": "12:00",
+      "end": "12:40",
+      "sourceTime": "12:00-12:40",
+      "column": 56,
+      "entries": []
+    },
+    {
+      "day": 4,
+      "period": "P6",
+      "start": "12:45",
+      "end": "13:25",
+      "sourceTime": "12:45-1:25",
+      "column": 57,
+      "entries": [
+        {
+          "label": "VA H2",
+          "rows": [
+            194
+          ]
+        },
+        {
+          "label": "Mus HS",
+          "rows": [
+            195
+          ]
+        },
+        {
+          "label": "BM H2",
+          "rows": [
+            196
+          ]
+        },
+        {
+          "label": "Geo H2",
+          "rows": [
+            197
+          ]
+        },
+        {
+          "label": "His HS2",
+          "rows": [
+            198
+          ]
+        },
+        {
+          "label": "Psy HS2",
+          "rows": [
+            199
+          ]
+        },
+        {
+          "label": "Eco H2",
+          "rows": [
+            200,
+            201
+          ]
+        },
+        {
+          "label": "Phy H2",
+          "rows": [
+            202
+          ]
+        },
+        {
+          "label": "Phy S2",
+          "rows": [
+            203
+          ]
+        },
+        {
+          "label": "Chem H2",
+          "rows": [
+            204
+          ]
+        },
+        {
+          "label": "Chem S2",
+          "rows": [
+            205
+          ]
+        },
+        {
+          "label": "Bio H2",
+          "rows": [
+            206
+          ]
+        },
+        {
+          "label": "Bio S2",
+          "rows": [
+            207
+          ]
+        },
+        {
+          "label": "CS HL",
+          "rows": [
+            209
+          ]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "period": "P7",
+      "start": "13:30",
+      "end": "14:10",
+      "sourceTime": "1:30-2:10",
+      "column": 58,
+      "entries": [
+        {
+          "label": "Class meeting",
+          "rows": [
+            194
+          ]
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "period": "P8",
+      "start": "14:15",
+      "end": "14:55",
+      "sourceTime": "2:15-2:55",
+      "column": 59,
+      "entries": []
+    },
+    {
+      "day": 4,
+      "period": "P9",
+      "start": "15:00",
+      "end": "15:40",
+      "sourceTime": "3:00-3:40",
+      "column": 60,
+      "entries": []
+    },
+    {
+      "day": 4,
+      "period": "P10",
+      "start": "15:45",
+      "end": "16:25",
+      "sourceTime": "3:45-4:25",
+      "column": 61,
+      "entries": []
+    }
+  ]
+}

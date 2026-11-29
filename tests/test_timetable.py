@@ -12,11 +12,12 @@ from app import local_server
 from import_timetable import SOURCE, extract
 from pages.pages_bridge import respond
 from timetable import (
-    DATA, EXAMPLE, GROUPS, NATIONAL, SOURCE_LABELS, ValidationError,
+    EXAMPLE, GROUPS, NATIONAL, ROOMS, ROOM_DATA, ROOM_LABELS, ValidationError,
     calendar, catalog, generate, slot_text, spreadsheet,
 )
 
 TOK = ["0:P5", "1:P1"]
+DATA, SOURCE_LABELS = ROOM_DATA[8], ROOM_LABELS[8]
 
 
 def selections_with_hl_count(count):
@@ -28,7 +29,9 @@ def selections_with_hl_count(count):
 class SourceTests(unittest.TestCase):
     @unittest.skipUnless(SOURCE.is_file(), "Original all-school workbook is local-only")
     def test_snapshot_matches_original_workbook(self):
-        self.assertEqual(DATA, extract())
+        for room in ROOMS:
+            with self.subTest(room=room):
+                self.assertEqual(ROOM_DATA[room], extract(homeroom=room))
         self.assertEqual(DATA["rows"], [266, 283])
         self.assertEqual(len(DATA["slots"]), 60)
 
@@ -422,7 +425,7 @@ class HttpTests(unittest.TestCase):
                     self.assertIn(extension, response.headers["Content-Disposition"])
 
     def test_class_selection_and_icon(self):
-        for grade, homeroom in [(10, 8), (12, 8), (11, 1), (11, 10), (None, None), ("11", 8), (True, 8)]:
+        for grade, homeroom in [(10, 8), (12, 8), (11, 0), (11, 11), (11, True), (11, "8"), (None, None), ("11", 8), (True, 8)]:
             with self.subTest(grade=grade, homeroom=homeroom), self.assertRaises(HTTPError) as raised:
                 self.post("/api/generate", {"selections": EXAMPLE, "grade": grade, "class": homeroom})
             self.assertEqual(raised.exception.code, 400)
@@ -433,7 +436,38 @@ class HttpTests(unittest.TestCase):
             data = json.load(response)
             self.assertEqual(data["grades"], [10, 11, 12])
             self.assertEqual(data["classes"], list(range(1, 11)))
-            self.assertEqual(data["availableClasses"], [{"grade": 11, "class": 8}])
+            self.assertEqual(data["availableClasses"], [{"grade": 11, "class": n} for n in range(1, 11)])
+
+    def test_room_specific_catalog_and_exports_for_all_grade_11(self):
+        opts = {"start": "2026-11-09", "end": "2026-11-13", "timezone": "Asia/Shanghai"}
+        for room in ROOMS:
+            with self.subTest(room=room):
+                label = f"IB11.{room}"
+                with urlopen(f"{self.base}/api/catalog/11/{room}", timeout=5) as response:
+                    c = json.load(response)
+                self.assertEqual(c["homeroom"], label)
+                choices = {v["id"]: v for g in c["groups"] for v in g["courses"]}
+                self.assertEqual(choices["mai-h"]["available"], room not in (9, 10))
+                for period, raw in zip(c["week"], ROOM_DATA[room]["slots"], strict=True):
+                    labels = [e["label"] for e in raw["entries"]]
+                    self.assertEqual(period["national"], " / ".join(l for l in labels if l in NATIONAL))
+                    self.assertEqual(period["possibleTok"], "TOK" in labels)
+                    self.assertEqual(set(period["courses"]), {k for k, v in choices.items() if set(v["aliases"]).intersection(labels)})
+                body = {"class": room, "selections": EXAMPLE, "tokSelections": ["0:P7", "1:P1"], "calendar": opts}
+                with self.post("/api/export/png", body) as response:
+                    result = json.load(response)
+                    self.assertTrue(result["canExport"])
+                    self.assertEqual(result["homeroom"], label)
+                    self.assertEqual(result["slots"][0]["entries"], ROOM_DATA[room]["slots"][0]["entries"])
+                with self.post("/api/export/xlsx", body) as response:
+                    self.assertIn(f"IB11-{room}.xlsx", response.headers["Content-Disposition"])
+                    with ZipFile(BytesIO(response.read())) as archive:
+                        self.assertIn(f'name="{label}"'.encode(), archive.read("xl/workbook.xml"))
+                with self.post("/api/export/ics", body) as response:
+                    self.assertIn(f"IB11-{room}.ics", response.headers["Content-Disposition"])
+                    self.assertIn(f"X-WR-CALNAME:Compass7 {label} -", response.read().decode())
+        with self.assertRaises(HTTPError):
+            self.post("/api/generate", {"class": 9, "selections": EXAMPLE[:4] + ["mai-h", "cs-h2"]})
 
     def test_all_exports_require_two_valid_tok_periods(self):
         for extension in ("png", "xlsx", "ics"):
